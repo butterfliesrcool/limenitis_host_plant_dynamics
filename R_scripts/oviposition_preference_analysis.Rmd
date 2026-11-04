@@ -264,9 +264,11 @@ ggsave(oviposition_box_plot, file = "/Users/abbyrobinson/Desktop/Host Plant Proj
 ```
 
 ```{r clean caterpillar metadata}
-setwd("/Users/abbyrobinson/Desktop/Host_Plant_Manuscript/limenitis_host_plant_dynamics/Data Files")
 
-lim_data <- read.csv("limenitis_data.csv") 
+lim_data <- curl("https://raw.githubusercontent.com/butterfliesrcool/limenitis_host_plant_dynamics/refs/heads/main/input_csv_files/2024_caterpillar_metadata.csv")
+lim_data <- read.csv(lim_data, header = TRUE, sep = ",")
+head(lim_data)
+
 
 str(lim_data)
 
@@ -328,7 +330,7 @@ female_pref_fig <- ggplot(ovi_pref, aes(x=female_ID, y=prop_eggs_laid_cherry, co
 ovi_plot <- oviposition_box_plot2 + female_pref_fig
 
 #save figure as PDF 
-ggsave(ovi_plot, file = "/Users/abbyrobinson/Desktop/Host_Plant_Manuscript/limenitis_host_plant_dynamics/Figures/oviposition_boxplot.pdf", width=22, height=8, units=c("in"), useDingbats=FALSE)
+ggsave(ovi_plot, file = "/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/figures/R_output/oviposition_sup_fig.pdf", width=22, height=8, units=c("in"), useDingbats=FALSE)
 ```
 
 
