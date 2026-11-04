@@ -5,7 +5,6 @@ date: "2025-10-17"
 output: html_document
 ---
 
-#library packages
 ```{r load packages}
 library(ggplot2)
 library(stringr)
@@ -18,16 +17,18 @@ library(car)
 library(ggpubr)
 library(egg)
 library(MASS)
+library(curl)
 ```
 
-```{r set working directory}
-setwd("/Users/abbyrobinson/Desktop/Host_Plant_Manuscript/limenitis_host_plant_dynamics/Data Files")
+```{r pull data from github}
 
-ovi_data <- read.csv("2024_oviposition_data.csv") #all info for each individual. Need to pull egg laying dates to calculate developmental time 
+ovi_data <- curl("https://raw.githubusercontent.com/butterfliesrcool/limenitis_host_plant_dynamics/refs/heads/main/input_csv_files/2024_oviposition_data.csv")
+ovi_data <- read.csv(ovi_data, header = TRUE, sep = ",")
+head(ovi_data)
 
 ```
 
-```{r}
+```{r data cleaning}
 #convert start date and count date into date format and calculate total number of days represented by each egg count 
 
 # separate egg laying date into two columns 
@@ -45,20 +46,19 @@ ovi_data$Egg_Laying_Days <- as.numeric(Egg_Laying_Days)
 #standardize eggs counts by dividing by the number of days feamles were allowed to oviposit 
 ovi_data$Standardized_Egg_Count <- ovi_data$Egg_Count / ovi_data$Egg_Laying_Days
 
-```
-
-```{r check data structure}
 ## remove rearing sleeve data - not biologically relevant 
 ovi_data_clean <- subset(ovi_data, Oviposition_Location %in% c("Aspen", "Cherry"))
 ovi_data_clean <- subset(ovi_data_clean, Population  %in% c("South", "North"))
 
-
 str(ovi_data_clean)
 ovi_data_clean$Population <- as.factor(ovi_data_clean$Population)
 ovi_data_clean$Oviposition_Location <- as.factor(ovi_data_clean$Oviposition_Location)
+ovi_data_clean$Female_ID <- as.factor(ovi_data_clean$Female_ID)
+ovi_data_clean$Phenotype <- as.factor(ovi_data_clean$Phenotype)
+ovi_data_clean$T1_Host_Plant <- as.factor(ovi_data_clean$T1_Host_Plant)
+ovi_data_clean$Researcher <- as.factor(ovi_data_clean$Researcher)
 
 #histogram of response variable 
-
 hist(ovi_data_clean$Egg_Count)  
 hist(ovi_data_clean$Standardized_Egg_Count)  
 
@@ -68,12 +68,13 @@ var(ovi_data_clean$Egg_Count, na.rm = TRUE)
 mean(ovi_data_clean$Egg_Count, na.rm = TRUE) 
 # variance is greater than mean, data may be  over dispersed 
 
-#possibly zero inflated ??
+### save cleaned data set 
+write.csv(ovi_data_clean,file='/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/cleaned_data_files/oviposition_data_clean.csv', row.names=FALSE)
 ```
 
 ```{r model selection}
 ## model egg counts using an offset instead of standardizing response variable 
-mod_1<- glm(Egg_Count ~ Oviposition_Location * Population + offset(log(Egg_Laying_Days)), 
+mod_1 <- glm(Egg_Count ~ Oviposition_Location * Population + offset(log(Egg_Laying_Days)), 
                        data = ovi_data_clean, family = poisson(link = "log"))
 summary(mod_1)
 check_singularity(mod_1) 
@@ -96,7 +97,6 @@ quasi_mod1 <- glm(Egg_Count ~  Oviposition_Location * Population + offset(Egg_La
 summary(quasi_mod1)
 Anova(quasi_mod1, type = "III")
 
-library(MASS)
 model_nb <- glm.nb(Egg_Count ~ Oviposition_Location * Population + offset(Egg_Laying_Days), data = ovi_data_clean)
 summary(model_nb)
 Anova(model_nb)
@@ -104,105 +104,80 @@ Anova(model_nb)
 model_nb_sim <- simulateResiduals(fittedModel = model_nb, plot = T)
 
 
-```
-
-
-
-```{r}
-
-### save cleaned data set 
-write.csv(ovi_data_clean,file='/Users/abbyrobinson/Desktop/Host_Plant_Manuscript/limenitis_host_plant_dynamics/Data Files/oviposition_data_clean.csv', row.names=FALSE)
-
-
 #model does not converge 
-mod_full <- glmer(Standardized_Egg_Count ~  Oviposition_Location * Population +
+mod2 <- glmer(Standardized_Egg_Count ~  Oviposition_Location * Population +
                     (1|Female_ID), 
                   data = ovi_data, family = poisson)
-summary(mod_full)
-check_singularity(mod_full) 
-Anova(mod_full, type = "III")
+summary(mod2)
+check_singularity(mod2) 
+Anova(mod2, type = "III")
 
-mod_full2 <- glm(Standardized_Egg_Count ~  Oviposition_Location * Population, 
+mod3 <- glm(Standardized_Egg_Count ~  Oviposition_Location * Population, 
                   data = ovi_data_clean, family = poisson)
-summary(mod_full2)
-check_singularity(mod_full2) 
-Anova(mod_full, type = "III")
+summary(mod3)
+check_singularity(mod3) 
+Anova(mod3, type = "III")
 
 ## model egg counts using an offset instead of standardizing response variable 
-mod_full_offset <- glm(Egg_Count ~ Oviposition_Location * Population + offset(log(Egg_Laying_Days)), 
+mod4 <- glm(Egg_Count ~ Oviposition_Location * Population + offset(log(Egg_Laying_Days)), 
                        data = ovi_data_clean, family = poisson(link = "log"))
-summary(mod_full_offset)
-check_singularity(mod_full_offset) 
-Anova(mod_full_offset, type = "III")
+summary(mod4)
+check_singularity(mod4) 
+Anova(mod4, type = "III")
 # this model has significant assumption violations (see below)
 
 #try removing hyrbid population data - oviposition preference assays got a little messy for hybrid population, which may be clouding a pattern between northern and southern populations 
 ovi_data_clean_no_hyb <- subset(ovi_data_clean, Population %in% c("South", "North"))
-m <- aov(data = ovi_data_clean_no_hyb, Standardized_Egg_Count ~ Population * Oviposition_Location)
-summary(m)
-
+mod5 <- aov(data = ovi_data_clean_no_hyb, Standardized_Egg_Count ~ Population * Oviposition_Location)
+summary(mod5)
 
 ## final model used in analysis 
-mod1 <- glmer(Egg_Count ~  Oviposition_Location * Population + (1|Female_ID) + offset(Egg_Laying_Days),
+mod6 <- glmer(Egg_Count ~  Oviposition_Location * Population + (1|Female_ID) + offset(Egg_Laying_Days),
               data = ovi_data_clean, family = poisson)
-summary(mod1)
-Anova(mod1, type = "III")
+summary(mod6)
+Anova(mod6, type = "III")
 
 ## remove random effect - this is just the replication in the data 
-mod2 <- glm(Egg_Count ~  Oviposition_Location * Population,
+mod7 <- glm(Egg_Count ~  Oviposition_Location * Population,
               data = ovi_data_clean, family = poisson)
-summary(mod2)
-Anova(mod2, type = "III")
+summary(mod7)
+Anova(mod7, type = "III")
 
-mod5 <- glm.nb(Egg_Count ~  Oviposition_Location * Population,
+mod8 <- glm.nb(Egg_Count ~  Oviposition_Location * Population,
               data = ovi_data_clean)
-summary(mod5)
-Anova(mod5, type = "III")
+summary(mod8)
+Anova(mod8, type = "III")
 
 #reduce model and compare fit 
-mod3 <- glm(Egg_Count ~ Population + offset(Egg_Laying_Days),
+mod9 <- glm(Egg_Count ~ Population + offset(Egg_Laying_Days),
               data = ovi_data_clean, family = poisson)
-summary(mod3)
-Anova(mod3, type = "III")
+summary(mod9)
+Anova(mod9, type = "III")
 
-mod4 <- glm(Egg_Count ~ Oviposition_Location + offset(Egg_Laying_Days),
+mod10 <- glm(Egg_Count ~ Oviposition_Location + offset(Egg_Laying_Days),
               data = ovi_data_clean, family = poisson)
-summary(mod4)
-Anova(mod4, type = "III")
+summary(mod10)
+Anova(mod10, type = "III")
 
 #compare models 
-anova(mod2, mod3, mod4) ### interaction model is better 
+anova(mod8, mod9, mod10) ### interaction model is better 
 
 # add population information to dev data sheet 
 ovi_data_clean[c('Collection_Site', 'Female_Number')] <- str_split_fixed(ovi_data_clean$Female_ID, '-', 2)
 str(ovi_data_clean)
-mod_full <- glm(Egg_Count ~ Wing_Condition + Collection_Site*Oviposition_Location,
+mod11 <- glm(Egg_Count ~ Wing_Condition + Collection_Site*Oviposition_Location,
               data = ovi_data_clean, family = poisson)
-summary(mod_full)
-Anova(mod_full, type = "III")
+summary(mod11)
+Anova(mod11, type = "III")
 
-mod5 <- glm.nb(Egg_Count ~ Collection_Site*Oviposition_Location,
+mod12 <- glm.nb(Egg_Count ~ Collection_Site*Oviposition_Location,
               data = ovi_data_clean)
-summary(mod5)
-Anova(mod5, type = "III")
+summary(mod12)
+Anova(mod12, type = "III")
 ```
 
-```{r residuals check}
-## test model assumptions 
-mod2_sim <- simulateResiduals(fittedModel = mod_full, plot = T)
 
-testUniformity(mod2_sim) 
-testOutliers(mod2_sim) 
-testDispersion(mod2_sim) 
-testZeroInflation(mod2_sim) 
-
-# data is over dispersed
-
-```
-
-```{r}
-## new models to account for overdispersion
-check_overdispersion(mod2)
+```{r model to account for overdispersion}
 
 ## try negative binomial model to deal with overdispersion: https://easystats.github.io/performance/reference/check_overdispersion.html
 
@@ -216,14 +191,11 @@ summary(quasi_mod2)
 Anova(quasi_mod2, type = "III")
 ```
 
-```{r pairwise comparisons}
-ovi_data_clean
-pairwise_comps_ovi_preference <- emmeans(mod1,  pairwise ~ Population*Oviposition_Location, adjust = "bonferroni")
-
-write.csv(pairwise_comps_ovi_preference$contrasts,file='/Users/abbyrobinson/Desktop/Host_Plant_Manuscript/ovi_preference_pairs.csv', row.names=FALSE)
+```{r summary statistics}
 
 ## mean oviposition count by treatment 
 ovi_data_clean
+
 #subset by group 
 Aspen <- subset(ovi_data_clean, Oviposition_Location == "Aspen") 
 Cherry <- subset(ovi_data_clean, Oviposition_Location == "Cherry") 
@@ -273,7 +245,7 @@ egg_count_HyC <- Hybrid_Cherry$Standardized_Egg_Count
 print(sd(egg_count_HyC)/sqrt(length((egg_count_HyC)))) 
 ```
 
-```{r}
+```{r plots}
 #plot average standardized egg counts by host plant and population
 
 # grouped boxplot
@@ -287,11 +259,11 @@ oviposition_box_plot <- ggplot(ovi_data_clean, aes(x=Population, y=Standardized_
   theme_classic() 
 
 #save figure as PDF 
-ggsave(oviposition_box_plot, file = "/Users/abbyrobinson/Desktop/Host_Plant_Manuscript/limenitis_host_plant_dynamics/Figures/oviposition_boxplot.pdf", width=12, height=8, units=c("in"), useDingbats=FALSE)
+ggsave(oviposition_box_plot, file = "/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/figures/R_output/oviposition_boxplot.pdf", width=12, height=8, units=c("in"), useDingbats=FALSE)
 
 ```
 
-```{r load full dataset}
+```{r clean caterpillar metadata}
 setwd("/Users/abbyrobinson/Desktop/Host_Plant_Manuscript/limenitis_host_plant_dynamics/Data Files")
 
 lim_data <- read.csv("limenitis_data.csv") 
