@@ -4,3 +4,32 @@ author: "Abby Robinson"
 date: "2026-11-04"
 output: html_document
 ---
+
+## pull citation information for all packages
+```{r get package versions}
+#get package version
+R.version.string
+packageVersion("curl")
+packageVersion("ggplot2")
+packageVersion("lme4")
+packageVersion("stringr")
+packageVersion("DHARMa")
+packageVersion("emmeans")
+packageVersion("patchwork")
+packageVersion("performance")
+packageVersion("car")
+packageVersion("ggpubr")
+packageVersion("egg")
+packageVersion("MASS")
+packageVersion("sf")
+packageVersion("lubridate")
+packageVersion("spData")
+packageVersion("ggmap")
+packageVersion("sp")
+packageVersion("adehabitatHR")
+packageVersion("maps")
+packageVersion("rgbif")
+
+
+```
+
