@@ -265,7 +265,7 @@ ggsave(oviposition_box_plot, file = "/Users/abbyrobinson/Desktop/Host Plant Proj
 
 ```{r clean caterpillar metadata}
 
-lim_data <- curl("https://raw.githubusercontent.com/butterfliesrcool/limenitis_host_plant_dynamics/refs/heads/main/input_csv_files/2024_caterpillar_metadata.csv")
+lim_data <- curl("")
 lim_data <- read.csv(lim_data, header = TRUE, sep = ",")
 head(lim_data)
 

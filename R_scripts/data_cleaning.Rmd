@@ -30,6 +30,11 @@ packageVersion("adehabitatHR")
 packageVersion("maps")
 packageVersion("rgbif")
 
-
 ```
+
+## summary statistics 
+
+
+
+
 
