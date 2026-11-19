@@ -18,59 +18,13 @@ library(ggpubr)
 library(egg)
 library(MASS)
 library(curl)
+library(tidyr)
 ```
 
-```{r pull data from github}
-
-ovi_data <- curl("https://raw.githubusercontent.com/butterfliesrcool/limenitis_host_plant_dynamics/refs/heads/main/input_csv_files/2024_oviposition_data.csv")
-ovi_data <- read.csv(ovi_data, header = TRUE, sep = ",")
-head(ovi_data)
+```{r load clean data}
 
 ```
 
-```{r data cleaning}
-#convert start date and count date into date format and calculate total number of days represented by each egg count 
-
-# separate egg laying date into two columns 
-ovi_data[c('AP_Start', 'AP_End')] <- 
-  str_split_fixed(ovi_data$AP_Dates, ' - ', 2)
-
-# Convert date columns to Date type
-ovi_data$AP_Start <- as.Date(ovi_data$AP_Start, format = "%m/%d/%Y")
-ovi_data$Count_Date <- as.Date(ovi_data$Count_Date, format = "%m/%d/%Y")
-
-# calculate total egg laying days 
-Egg_Laying_Days <- difftime(ovi_data$Count_Date, ovi_data$AP_Start, units = "days")
-ovi_data$Egg_Laying_Days <- as.numeric(Egg_Laying_Days)
-
-#standardize eggs counts by dividing by the number of days feamles were allowed to oviposit 
-ovi_data$Standardized_Egg_Count <- ovi_data$Egg_Count / ovi_data$Egg_Laying_Days
-
-## remove rearing sleeve data - not biologically relevant 
-ovi_data_clean <- subset(ovi_data, Oviposition_Location %in% c("Aspen", "Cherry"))
-ovi_data_clean <- subset(ovi_data_clean, Population  %in% c("South", "North"))
-
-str(ovi_data_clean)
-ovi_data_clean$Population <- as.factor(ovi_data_clean$Population)
-ovi_data_clean$Oviposition_Location <- as.factor(ovi_data_clean$Oviposition_Location)
-ovi_data_clean$Female_ID <- as.factor(ovi_data_clean$Female_ID)
-ovi_data_clean$Phenotype <- as.factor(ovi_data_clean$Phenotype)
-ovi_data_clean$T1_Host_Plant <- as.factor(ovi_data_clean$T1_Host_Plant)
-ovi_data_clean$Researcher <- as.factor(ovi_data_clean$Researcher)
-
-#histogram of response variable 
-hist(ovi_data_clean$Egg_Count)  
-hist(ovi_data_clean$Standardized_Egg_Count)  
-
-
-# check variance and mean to assess for over /  under - dispersion 
-var(ovi_data_clean$Egg_Count, na.rm = TRUE)
-mean(ovi_data_clean$Egg_Count, na.rm = TRUE) 
-# variance is greater than mean, data may be  over dispersed 
-
-### save cleaned data set 
-write.csv(ovi_data_clean,file='/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/cleaned_data_files/oviposition_data_clean.csv', row.names=FALSE)
-```
 
 ```{r model selection}
 ## model egg counts using an offset instead of standardizing response variable 
@@ -136,6 +90,9 @@ mod6 <- glmer(Egg_Count ~  Oviposition_Location * Population + (1|Female_ID) + o
               data = ovi_data_clean, family = poisson)
 summary(mod6)
 Anova(mod6, type = "III")
+check_singularity(mod6) 
+mod_6_sim <- simulateResiduals(fittedModel = mod6, plot = T)
+
 
 ## remove random effect - this is just the replication in the data 
 mod7 <- glm(Egg_Count ~  Oviposition_Location * Population,
@@ -189,6 +146,12 @@ quasi_mod2 <- glm(Egg_Count ~  Oviposition_Location * Population + offset(Egg_La
 # View the summary, which will include the estimated dispersion parameter
 summary(quasi_mod2)
 Anova(quasi_mod2, type = "III")
+
+model_nb <- glm.nb(Egg_Count ~ Oviposition_Location * Population + offset(Egg_Laying_Days), data = ovi_data_clean)
+summary(model_nb)
+Anova(model_nb)
+check_singularity(model_nb) 
+model_nb_sim <- simulateResiduals(fittedModel = model_nb, plot = T)
 ```
 
 ```{r summary statistics}
@@ -265,32 +228,10 @@ ggsave(oviposition_box_plot, file = "/Users/abbyrobinson/Desktop/Host Plant Proj
 
 ```{r clean caterpillar metadata}
 
-lim_data <- curl("")
-lim_data <- read.csv(lim_data, header = TRUE, sep = ",")
-head(lim_data)
+str(ovi_data_clean)
 
 
-str(lim_data)
 
-lim_data$caterpillar_ID <- as.factor(lim_data$caterpillar_ID)
-lim_data$female_ID <- as.factor(lim_data$female_ID)
-lim_data$collection_site <- as.factor(lim_data$collection_site)
-lim_data$host_plant <- as.factor(lim_data$host_plant)
-lim_data$population <- as.factor(lim_data$population)
-lim_data$sex <- as.factor(lim_data$sex)
-lim_data$adult_wingspan <- as.numeric(lim_data$adult_wingspan)
-lim_data$population <- as.factor(lim_data$population)
-lim_data$phenol_calibration_curve <- as.integer(lim_data$phenol_calibration_curve)
-lim_data$days_to_pupation <- as.numeric(lim_data$days_to_pupation)
-
-lim_data$female_ID <- factor(lim_data$female_ID, levels = c("BL-1", "BL-2", "BL-3", "GMNF-2", "GMNF-3", "GMNF-7", 
-                                                            "WMNF-1", "HQ-1", "HQ-2", "VB-1", "VB-3"),
-                             labels = c("BL-1", "BL-2", "BL-3", "GMNF-2", "GMNF-3", "GMNF-7", 
-                                                            "WMNF-1", "HQ-1", "HQ-2", "VB-1", "VB-3"))
-
-str(lim_data)
-
-hist(lim_data$days_to_pupation) 
 
 female_pref <- subset(lim_data, select = c(female_ID, prop_eggs_laid_cherry, population))
 ovi_pref <- unique(female_pref)

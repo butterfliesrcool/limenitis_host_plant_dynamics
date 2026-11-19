@@ -1,15 +1,31 @@
-"Female_ID","Population","Capture_Date","Arrival_Date","Phenotype","T1_Host_Plant","AP_Dates","Count_Date","Wing_Condition","Oviposition_Location","Egg_Count","Researcher","AP_Start","AP_End","Egg_Laying_Days","Standardized_Egg_Count"
-"HQ-1","South","6/11/2024","6/14/2024","astyanax","Aspen","6/15/2024 - 6/17/2024",2024-06-17,2,"Aspen",27,"AER",2024-06-15,"6/17/2024",2,13.5
-"HQ-1","South","6/11/2024","6/14/2024","astyanax","Aspen","6/15/2024 - 6/17/2024",2024-06-17,2,"Cherry",57,"AER",2024-06-15,"6/17/2024",2,28.5
-"HQ-2","South","6/11/2024","6/14/2024","astyanax","Cherry","6/15/2024 - 6/17/2024",2024-06-17,3,"Aspen",34,"AER",2024-06-15,"6/17/2024",2,17
-"HQ-2","South","6/11/2024","6/14/2024","astyanax","Cherry","6/15/2024 - 6/17/2024",2024-06-17,3,"Cherry",36,"AER",2024-06-15,"6/17/2024",2,18
-"BL-1","North","8/2/2024","8/6/2024","arthemis","Aspen","8/6/2024 - 8/8/2024",2024-08-08,2,"Aspen",2,"CSM",2024-08-06,"8/8/2024",2,1
-"BL-1","North","8/2/2024","8/6/2024","arthemis","Aspen","8/6/2024 - 8/8/2024",2024-08-08,2,"Cherry",32,"CSM",2024-08-06,"8/8/2024",2,16
-"BL-2","North","8/2/2024","8/6/2024","arthemis","Cherry","8/6/2024 - 8/8/2024",2024-08-08,3,"Aspen",54,"CSM",2024-08-06,"8/8/2024",2,27
-"BL-2","North","8/2/2024","8/6/2024","arthemis","Cherry","8/6/2024 - 8/8/2024",2024-08-08,3,"Cherry",21,"CSM",2024-08-06,"8/8/2024",2,10.5
-"BL-3","North","8/4/2024","8/6/2024","arthemis","Cherry","8/6/2024 - 8/8/2024",2024-08-08,2,"Aspen",26,"CSM",2024-08-06,"8/8/2024",2,13
-"BL-3","North","8/4/2024","8/6/2024","arthemis","Cherry","8/6/2024 - 8/8/2024",2024-08-08,2,"Cherry",3,"CSM",2024-08-06,"8/8/2024",2,1.5
-"VB-1","South","8/14/2024","8/15/2024","astyanax","Aspen","8/15/2024 - 8/18/2024",2024-08-19,NA,"Aspen",2,"CSM",2024-08-15,"8/18/2024",4,0.5
-"VB-1","South","8/14/2024","8/15/2024","astyanax","Aspen","8/15/2024 - 8/18/2024",2024-08-19,NA,"Cherry",30,"CSM",2024-08-15,"8/18/2024",4,7.5
-"VB-3","South","8/14/2024","8/15/2024","astyanax","Cherry","8/16/2024 - 8/19/2024",2024-08-19,NA,"Aspen",10,"CSM",2024-08-16,"8/19/2024",3,3.33333333333333
-"VB-3","South","8/14/2024","8/15/2024","astyanax","Cherry","8/16/2024 - 8/19/2024",2024-08-19,NA,"Cherry",3,"CSM",2024-08-16,"8/19/2024",3,1
+"Female_ID","Population","Phenotype","Start_Date","Count_Date","Wing_Condition","Oviposition_Location","Egg_Count","Egg_Laying_Days","Standardized_Egg_Count","Researcher"
+"HQ-1","South","astyanax",2024-06-15,2024-06-17,2,"Aspen",27,2,13.5,"AER"
+"HQ-1","South","astyanax",2024-06-15,2024-06-17,2,"Cherry",57,2,28.5,"AER"
+"HQ-2","South","astyanax",2024-06-15,2024-06-17,3,"Aspen",34,2,17,"AER"
+"HQ-2","South","astyanax",2024-06-15,2024-06-17,3,"Cherry",36,2,18,"AER"
+"WMNF-1","Hybrid","arthemis",2024-06-26,2024-06-28,3,"Aspen",26,2,13,"CSM"
+"WMNF-1","Hybrid","arthemis",2024-06-26,2024-06-28,3,"Cherry",9,2,4.5,"CSM"
+"GMNF-2","Hybrid","arthemis",2024-07-02,2024-07-05,2,"Aspen",0,3,0,"AER"
+"GMNF-2","Hybrid","arthemis",2024-07-02,2024-07-05,2,"Cherry",6,3,2,"AER"
+"GMNF-3","Hybrid","hybrid",2024-07-03,2024-07-05,2,"Aspen",0,2,0,"AER"
+"GMNF-3","Hybrid","hybrid",2024-07-03,2024-07-05,2,"Cherry",7,2,3.5,"AER"
+"GMNF-4","Hybrid","arthemis",2024-07-03,2024-07-05,2,"Aspen",13,2,6.5,"AER"
+"GMNF-4","Hybrid","arthemis",2024-07-03,2024-07-05,2,"Cherry",2,2,1,"AER"
+"GMNF-5","Hybrid","arthemis",2024-07-07,2024-07-08,NA,"Aspen",12,1,12,"CSM"
+"GMNF-5","Hybrid","arthemis",2024-07-07,2024-07-08,NA,"Cherry",6,1,6,"GK"
+"GMNF-7","Hybrid","arthemis",2024-07-05,2024-07-08,3,"Aspen",25,3,8.33333333333333,"CSM"
+"GMNF-7","Hybrid","arthemis",2024-07-05,2024-07-08,3,"Cherry",6,3,2,"CSM"
+"GMNF-9","Hybrid","arthemis",2024-07-07,2024-07-08,2,"Aspen",5,1,5,"CSM"
+"GMNF-9","Hybrid","arthemis",2024-07-07,2024-07-08,2,"Cherry",7,1,7,"CSM"
+"GMNF-10","Hybrid","arthemis",2024-07-07,2024-07-08,3,"Aspen",2,1,2,"CSM"
+"GMNF-10","Hybrid","arthemis",2024-07-07,2024-07-08,3,"Cherry",4,1,4,"CSM"
+"BL-1","North","arthemis",2024-08-06,2024-08-08,2,"Aspen",2,2,1,"CSM"
+"BL-1","North","arthemis",2024-08-06,2024-08-08,2,"Cherry",32,2,16,"CSM"
+"BL-2","North","arthemis",2024-08-06,2024-08-08,3,"Aspen",54,2,27,"CSM"
+"BL-2","North","arthemis",2024-08-06,2024-08-08,3,"Cherry",21,2,10.5,"CSM"
+"BL-3","North","arthemis",2024-08-06,2024-08-08,2,"Aspen",26,2,13,"CSM"
+"BL-3","North","arthemis",2024-08-06,2024-08-08,2,"Cherry",3,2,1.5,"CSM"
+"VB-1","South","astyanax",2024-08-15,2024-08-19,NA,"Aspen",2,4,0.5,"CSM"
+"VB-1","South","astyanax",2024-08-15,2024-08-19,NA,"Cherry",30,4,7.5,"CSM"
+"VB-3","South","astyanax",2024-08-16,2024-08-19,NA,"Aspen",10,3,3.33333333333333,"CSM"
+"VB-3","South","astyanax",2024-08-16,2024-08-19,NA,"Cherry",3,3,1,"CSM"

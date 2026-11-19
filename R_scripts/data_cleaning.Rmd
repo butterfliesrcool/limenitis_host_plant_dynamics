@@ -5,6 +5,23 @@ date: "2026-11-04"
 output: html_document
 ---
 
+```{r load all packages}
+library(ggplot2)
+library(stringr)
+library(lme4)
+library(DHARMa)
+library(emmeans)
+library(patchwork)
+library(performance)
+library(car)
+library(ggpubr)
+library(egg)
+library(MASS)
+library(curl)
+library(tidyr)
+```
+
+
 ## pull citation information for all packages
 ```{r get package versions}
 #get package version
@@ -31,6 +48,87 @@ packageVersion("maps")
 packageVersion("rgbif")
 
 ```
+
+
+```{r pull all raw data files}
+
+# oviposition data 
+ovi_data <- curl("https://raw.githubusercontent.com/butterfliesrcool/limenitis_host_plant_dynamics/refs/heads/main/input_csv_files/2024_oviposition_data.csv")
+ovi_data <- read.csv(ovi_data, header = TRUE, sep = ",")
+head(ovi_data)
+
+```
+
+
+```{r oviposition data cleaning}
+#convert start date and count date into date format and calculate total number of days represented by each egg count 
+
+# separate egg laying date into two columns 
+ovi_data[c('AP_Start', 'AP_End')] <- 
+  str_split_fixed(ovi_data$AP_Dates, ' - ', 2)
+
+# Convert date columns to Date type
+ovi_data$AP_Start <- as.Date(ovi_data$AP_Start, format = "%m/%d/%Y")
+ovi_data$Count_Date <- as.Date(ovi_data$Count_Date, format = "%m/%d/%Y")
+
+# calculate total egg laying days 
+Egg_Laying_Days <- difftime(ovi_data$Count_Date, ovi_data$AP_Start, units = "days")
+ovi_data$Egg_Laying_Days <- as.numeric(Egg_Laying_Days)
+
+#standardize eggs counts by dividing by the number of days feamles were allowed to oviposit 
+ovi_data$Standardized_Egg_Count <- ovi_data$Egg_Count / ovi_data$Egg_Laying_Days
+
+## remove rearing sleeve data - not biologically relevant 
+ovi_data_clean <- subset(ovi_data, Oviposition_Location %in% c("Aspen", "Cherry"))
+ovi_data_clean <- subset(ovi_data_clean, Population  %in% c("South", "Hybrid", "North"))
+
+#remove unnecessary columns
+ovi_data_clean <- subset(ovi_data_clean, select = c(Female_ID, Population, Phenotype, AP_Start, Count_Date, Wing_Condition, Oviposition_Location, Egg_Count, Egg_Laying_Days, Standardized_Egg_Count, Researcher))
+names(ovi_data_clean)[4] <- "Start_Date"
+
+str(ovi_data_clean)
+ovi_data_clean$Female_ID <- as.factor(ovi_data_clean$Female_ID)
+ovi_data_clean$Population <- as.factor(ovi_data_clean$Population)
+ovi_data_clean$Phenotype <- as.factor(ovi_data_clean$Phenotype)
+ovi_data_clean$Oviposition_Location <- as.factor(ovi_data_clean$Oviposition_Location)
+ovi_data_clean$Researcher <- as.factor(ovi_data_clean$Researcher)
+
+#histogram of response variable 
+hist(ovi_data_clean$Egg_Count)  
+hist(ovi_data_clean$Standardized_Egg_Count)  
+
+
+# check variance and mean to assess for over /  under - dispersion 
+var(ovi_data_clean$Egg_Count, na.rm = TRUE)
+mean(ovi_data_clean$Egg_Count, na.rm = TRUE) 
+
+
+# calculate total eggs laid for each female 
+ovi_data_clean3 <- pivot_wider(ovi_data_clean2, 
+                               id_cols = "Female_ID",
+                               names_from = "Oviposition_Location", 
+                               values_from = "Egg_Count")
+ovi_data_clean3$Total_Egg_Count <- ovi_data_clean3$Aspen + ovi_data_clean3$Cherry
+
+# calculate proportion of eggs laid on cherry for each female 
+ovi_data_clean3$Cherry_Preference <- ovi_data_clean3$Cherry / ovi_data_clean3$Total_Egg_Count
+
+
+# generate data frame with oviposition preference data for each female 
+fem_pref <- subset(ovi_data_clean, select = c(Female_ID, Population, Phenotype, Start_Date, Count_Date, Wing_Condition, Egg_Laying_Days))
+fem_pref <- unique(fem_pref)
+
+fem_pref2 <- merge(fem_pref, ovi_data_clean3, by = "Female_ID")
+str(fem_pref2)
+
+
+### save two cleaned data sets - one for model fitting and one with female oviposition preference data 
+
+write.csv(ovi_data_clean,file='/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/cleaned_data_files/oviposition_data_clean.csv', row.names=FALSE)
+
+write.csv(fem_pref2,file='/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/cleaned_data_files/female_preference_clean.csv', row.names=FALSE)
+```
+
 
 ## summary statistics 
 
