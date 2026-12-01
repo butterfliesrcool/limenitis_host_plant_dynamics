@@ -128,10 +128,80 @@ write.csv(ovi_data_clean,file='/Users/abbyrobinson/Desktop/Host Plant Project/ho
 
 write.csv(fem_pref2,file='/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/cleaned_data_files/female_preference_clean.csv', row.names=FALSE)
 ```
+```{r clean caterpillar metadata}
+# pull data from github 
+dev_data <- curl("https://raw.githubusercontent.com/butterfliesrcool/limenitis_host_plant_dynamics/refs/heads/main/input_csv_files/2024_caterpillar_metadata.csv")
+dev_data <- read.csv(dev_data, header = TRUE, sep = ",")
+head(dev_data)
 
+length(dev_data$Caterpillar_ID) # 314 caterpillars were reared
 
-## summary statistics 
+# remove individuals that were not tracked and two individuals that were reared on the wrong host plant
+dev_data <- subset(dev_data, Not_Tracked != "no_data")
+dev_data <- subset(dev_data, Exclude != "exclude") 
+length(dev_data$Caterpillar_ID) # 301 individuals remaining 
 
+# add population information to dev data sheet 
+dev_data[c('Collection_Site', 'Female_Number', 'Caterpillar_Number')] <- str_split_fixed(dev_data$Caterpillar_ID, '-', 3)
+
+populations <- data.frame(
+  Collection_Site = c("BL", "GMNF", "WMNF", "HQ", "VB"), 
+  Population = c("North", "Hybrid", "Hybrid", "South", "South")
+)
+
+#merge population data with dev_data
+dev_data <- merge(dev_data, populations, by = "Collection_Site")
+
+#remove unnecessary columns
+dev_data1 <- subset(dev_data, select = c(Caterpillar_ID, Collection_Site, Population, Egg_Laying_Date, Mother, Host_Plant, Pupation_Status, Pupation_Date, Eclosion_Status, Eclosion_Date, Adult_Phenotype, Sex, Adult_Wingspan.cm., Adult_Weight)) 
+names(dev_data1)[5] <- "Maternal_ID"
+names(dev_data1)[13] <- "Adult_Wingspan"
+
+# separate egg laying date into two columns 
+dev_data1[c('Egg_Laying_Start', 'Egg_Laying_End')] <- 
+  str_split_fixed(dev_data1$Egg_Laying_Date, ' - ', 2)
+
+# Convert date columns to Date type
+dev_data1$Pupation_Date <- as.Date(dev_data1$Pupation_Date, format = "%m/%d/%Y")
+dev_data1$Eclosion_Date <- as.Date(dev_data1$Eclosion_Date, format = "%m/%d/%Y")
+dev_data1$Egg_Laying_Start <- as.Date(dev_data1$Egg_Laying_Start, format = "%m/%d/%Y")
+dev_data1$Egg_Laying_End <- as.Date(dev_data1$Egg_Laying_End, format = "%m/%d/%Y")
+
+# calculate developmental days 
+Days_to_Pupation <- difftime(dev_data1$Pupation_Date, dev_data1$Egg_Laying_Start, units = "days")
+dev_data1$Days_to_Pupation <- as.integer(Days_to_Pupation)
+
+Days_to_Eclosion <- difftime(dev_data1$Eclosion_Date, dev_data1$Pupation_Date, units = "days")
+dev_data1$Days_to_Eclosion <- as.integer(Days_to_Eclosion)
+
+# check data structure 
+str(dev_data1)
+dev_data1$Caterpillar_ID <- as.factor(dev_data1$Caterpillar_ID)
+dev_data1$Collection_Site <- as.factor(dev_data1$Collection_Site)
+dev_data1$Population <- as.factor(dev_data1$Population)
+dev_data1$Maternal_ID <- as.factor(dev_data1$Maternal_ID)
+dev_data1$Host_Plant <- as.factor(dev_data1$Host_Plant)
+dev_data1$Adult_Phenotype <- as.factor(dev_data1$Adult_Phenotype)
+dev_data1$Sex <- as.factor(dev_data1$Sex)
+dev_data1$Adult_Wingspan <- as.numeric(dev_data1$Adult_Wingspan)
+str(dev_data1)
+
+# merge with female preference data 
+fem_pref <- curl("https://raw.githubusercontent.com/butterfliesrcool/limenitis_host_plant_dynamics/refs/heads/main/cleaned_data_files/female_preference_clean.csv")
+fem_pref <- read.csv(fem_pref, header = TRUE, sep = ",")
+head(fem_pref)
+
+# pull out preference column 
+fem_pref1 <- subset(fem_pref, select = c(Female_ID, Cherry_Preference)) 
+names(fem_pref1)[1] <- "Maternal_ID"
+names(fem_pref1)[2] <- "Maternal_Oviposition_Preference_Cherry"
+
+dev_data2 <- merge(dev_data1, fem_pref1, by = "Maternal_ID", all.x = TRUE)
+
+str(dev_data2)
+
+write.csv(dev_data2,file='/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/cleaned_data_files/limenitis_development_data_clean.csv', row.names=FALSE)
+```
 
 
 
