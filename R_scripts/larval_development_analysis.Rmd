@@ -446,9 +446,10 @@ eclosion_boxplot <- ggplot(dev_data_eclosed, aes(x=Population, y=Days_to_Eclosio
 
 
 ```{r pupation time figures }
+str(dev_data_eclosed)
 
-time_to_pupation_plot <- ggsurvplot(survfit(Surv(Days_to_Event, Status) ~ Host_Plant + Population,
-                   data=dev_data_pupation_new2),
+pupation_surv_plot <- ggsurvplot(survfit(Surv(Days_to_Pupation, Pupation_Status) ~ Host_Plant + Population,
+                   data=dev_data_eclosed),
                    fun = "event", 
                    conf.int = FALSE,
                    palette = c("#154360", "#154360", "#FF5733", "#FF5733"), 
@@ -461,25 +462,10 @@ time_to_pupation_plot <- ggsurvplot(survfit(Surv(Days_to_Event, Status) ~ Host_P
                    size = 1.5,
                    axes.offset = TRUE)
 
-pup_time_femID_plot <- ggsurvplot(survfit(Surv(Days_to_Event, Status) ~ Mother,
-                   data=dev_data_pupation_new2),
-                   fun = "event", 
-                   conf.int = FALSE,
-                   palette = c("darkolivegreen4", "darkolivegreen3", "darkolivegreen2", "darkorchid4", "darkorchid2", "orchid3", "orchid1"), 
-                   surv.median.line = "hv",
-                   xlab = "Time (Days)",
-                   xlim = c(20, 40),
-                   ylab = "Pupation Rate",
-                   size = 1.5,
-                   axes.offset = TRUE)
 
-### box plots from mod_7
-mod_7
-lim_data3
-# grouped boxplot
-pup_time_box_plot <- ggplot(lim_data3, aes(x=population, y=days_to_pupation, fill=host_plant)) +
+pupation_boxplot <- ggplot(dev_data_eclosed, aes(x=Population, y=Days_to_Pupation, fill=Host_Plant)) +
     geom_boxplot(position = position_dodge(width = 1)) +
-    geom_point(position = position_jitterdodge(jitter.width = 0.4, dodge.width = 1), aes(fill = host_plant),
+    geom_point(position = position_jitterdodge(jitter.width = 0.4, dodge.width = 1), aes(fill = Host_Plant),
              pch = 21, 
              size = 3) +
     scale_fill_manual(values=c("#154360", "#FF5733"),
@@ -491,88 +477,20 @@ pup_time_box_plot <- ggplot(lim_data3, aes(x=population, y=days_to_pupation, fil
    theme_classic() + 
    theme(legend.position = "none")
 
-# Define new labels as a named vector
-lim_data3$female_ID <- factor(lim_data3$female_ID, 
-                              levels = c("HQ-1", "HQ-2", "VB-1", "VB-3", "BL-1", "BL-2", "BL-3"),
-                              labels = c("S-1", "S-2", "S-3", "S-4", "N-1", "N-2", "N-3"))
-
-pup_time_box_plot_femID <- ggplot(lim_data3, aes(x=female_ID, y=days_to_pupation, fill=female_ID)) +
-    geom_boxplot(position = position_dodge(width = 1)) +
-    geom_point(position = position_jitterdodge(jitter.width = 0.4, dodge.width = 1), aes(fill = female_ID),
-             pch = 21, 
-             size = 3) +
-  scale_fill_manual(values=c("darkorchid4", "darkorchid2", "orchid3", "orchid1", 
-                             "darkolivegreen4", "darkolivegreen3", "darkolivegreen2"),
-                    labels = c("S-1", "S-2", "S-3", "S-4", "N-1", "N-2", "N-3")) + 
-    labs(x = "Maternal ID", y = "Offspring Pupation Time (Days)") + 
-   ylim(20, 42) +
-   theme_classic() + 
-   theme(legend.position = "none")
 
 # Match plots to areas by name
 design_pup <- 
-"AB
-CD"
+"AB"
 
-dev_time_fig <- wrap_plots(A = time_to_pupation_plot$plot, 
-                           B = pup_time_femID_plot$plot, 
-                           C = pup_time_box_plot, 
-                           D = pup_time_box_plot_femID,
+pupation_figure <- wrap_plots(A = pupation_surv_plot$plot, 
+                           B = pupation_boxplot,
                            design = design_pup)
 
 
-dev_time_fig <- ggsave(dev_time_fig, file = "/Users/abbyrobinson/Desktop/Host_Plant_Manuscript/limenitis_host_plant_dynamics/Figures/dev_time_fig.pdf", width=12, height=10, units=c("in"), useDingbats=FALSE)
-
-lim_data3$female_ID
-pup_time_box_plot_legend <- ggplot(lim_data3, aes(x=population, y=days_to_pupation, fill=host_plant)) +
-    geom_boxplot(position = position_dodge(width = 1)) +
-    geom_point(position = position_jitterdodge(jitter.width = 0.4, dodge.width = 1), aes(fill = host_plant),
-             pch = 21, 
-             size = 3) +
-    scale_fill_manual(values=c("#154360", "#FF5733"),
-                    labels = c("aspen" = "Quaking Aspen (QA)", "cherry" = "Black Cherry (BC)")) +
-    labs(x = "Population", y = "Pupation Time (Days)", fill = "Host Plant") +
-    scale_x_discrete(limits =  c("South", "North"), 
-                   labels = c("South" = expression(South), "North" = expression(North))) +
-   ylim(20, 45) +
-   theme_classic()
-
-pup_time_box_plot_legend <- ggsave(pup_time_box_plot_legend, file = "/Users/abbyrobinson/Desktop/Host_Plant_Manuscript/limenitis_host_plant_dynamics/Figures/pup_time_box_plot_legend.pdf", width=10, height=10, units=c("in"), useDingbats=FALSE)
-
-pup_time_box_plot_femID <- ggplot(lim_data3, aes(x=female_ID, y=days_to_pupation, fill=host_plant)) +
-    geom_boxplot(position = position_dodge(width = 1)) +
-    geom_point(position = position_jitterdodge(jitter.width = 0.4, dodge.width = 1), aes(fill = host_plant),
-             pch = 21, 
-             size = 3) +
-    scale_fill_manual(values=c("#154360", "#FF5733"),
-                    labels = c("aspen" = "Quaking Aspen (QA)", "cherry" = "Black Cherry (BC)")) +
-    labs(x = "Maternal ID", y = "Pupation Time (Days)", fill = "Host Plant") +
-    scale_x_discrete(limits =  c("BL-1", "BL-2", "BL-3", "HQ-1", "HQ-2", "VB-1", "VB-3"), 
-                   labels = c("BL-1" = expression(N-1), 
-                              "BL-2" = expression(N-2),
-                              "BL-3" = expression(N-3),
-                              "HQ-1" = expression(S-1),
-                              "HQ-2" = expression(S-2),
-                              "VB-1" = expression(S-3),
-                              "VB-3" = expression(S-4))) +
-   ylim(20, 45) +
-   theme_classic()
-
-pup_time_box_plot_femID_legend <- ggplot(lim_data3, aes(x=female_ID, y=days_to_pupation, fill=female_ID)) +
-    geom_boxplot(position = position_dodge(width = 1)) +
-    geom_point(position = position_jitterdodge(jitter.width = 0.4, dodge.width = 1), aes(fill = female_ID),
-             pch = 21, 
-             size = 3) +
-  scale_fill_manual(values=c("darkorchid4", "darkorchid2", "orchid3", "orchid1", 
-                             "darkolivegreen4", "darkolivegreen3", "darkolivegreen2"),
-                    labels = c("S-1", "S-2", "S-3", "S-4", "N-1", "N-2", "N-3")) + 
-    labs(x = "Maternal ID", y = "Offspring Pupation Time (Days)") + 
-   ylim(20, 42) +
-   theme_classic()
-
-pup_time_box_plot_femID_legend <- ggsave(pup_time_box_plot_femID_legend, file = "/Users/abbyrobinson/Desktop/Host_Plant_Manuscript/limenitis_host_plant_dynamics/Figures/pup_time_box_plot_femID_legend.pdf", width=12, height=10, units=c("in"), useDingbats=FALSE)
+pupation_figure <- ggsave(pupation_figure, file = "/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/figures/R_output/pupation_figure.pdf", width=12, height=5, units=c("in"), useDingbats=FALSE)
 
 
+  
 ```
 
 
