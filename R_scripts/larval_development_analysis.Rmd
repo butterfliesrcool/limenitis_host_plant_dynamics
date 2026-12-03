@@ -44,6 +44,14 @@ dev_data$Eclosion_Date <- as.Date(dev_data$Eclosion_Date)
 dev_data$Egg_Laying_Start <- as.Date(dev_data$Egg_Laying_Start)
 dev_data$Egg_Laying_End <- as.Date(dev_data$Egg_Laying_End)
 
+#confirm variable order
+dev_data$Population <- factor(dev_data$Population, 
+                              levels = c("South", "Hybrid", "North"),
+                              labels = c("South", "Hybrid", "North"))
+dev_data$Host_Plant <- factor(dev_data$Host_Plant, 
+                              levels = c("aspen", "cherry"),
+                              labels = c("aspen", "cherry"))
+
 str(dev_data)
 
 ```
@@ -188,7 +196,6 @@ dev_data2_no_hyb <- subset(dev_data2, Population %in% c("South", "North"))
 
 # pull out only individuals that successfully pupated and eclosed 
 dev_data_eclosed <- subset(dev_data2_no_hyb, Eclosion_Status == "1")
-dev_data_eclosed$Population <- relevel(dev_data_eclosed$Population, ref = "South")
 dev_data_eclosed <- na.omit(dev_data_eclosed)
 dev_data_eclosed$Population <- droplevels(dev_data_eclosed$Population)
 

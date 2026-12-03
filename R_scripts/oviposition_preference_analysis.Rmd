@@ -36,6 +36,15 @@ ovi_data_clean$Oviposition_Location <- as.factor(ovi_data_clean$Oviposition_Loca
 ovi_data_clean$Researcher <- as.factor(ovi_data_clean$Researcher)
 ovi_data_clean$Start_Date <- as.Date(ovi_data_clean$Start_Date)
 ovi_data_clean$Count_Date <- as.Date(ovi_data_clean$Count_Date)
+
+# reorder variable names 
+ovi_data_clean$Population <- factor(ovi_data_clean$Population, levels = c("South", "Hybrid","North"),
+                  labels = c("South","Hybrid", "North"))
+
+ovi_data_clean$Female_ID <- factor(ovi_data_clean$Female_ID, 
+                              levels = c("S-0", "S-1", "S-2", "S-3", "S-4", "H-1", "H-2", "H-3", "H-4", "H-5", "H-6", "H-7", "H-8", "H-9", "H-10", "N-1", "N-2", "N-3"),
+                              labels = c("S-0", "S-1", "S-2", "S-3", "S-4", "H-1", "H-2", "H-3", "H-4", "H-5", "H-6", "H-7", "H-8", "H-9", "H-10", "N-1", "N-2", "N-3"))
+
 str(ovi_data_clean)
 ```
 
@@ -144,6 +153,14 @@ fem_pref$Population <- as.factor(fem_pref$Population)
 fem_pref$Phenotype <- as.factor(fem_pref$Phenotype)
 fem_pref$Start_Date <- as.Date(fem_pref$Start_Date)
 fem_pref$Count_Date <- as.Date(fem_pref$Count_Date)
+
+fem_pref$Population <- factor(fem_pref$Population, levels = c("South", "Hybrid","North"),
+                  labels = c("South","Hybrid", "North"))
+
+fem_pref$Female_ID <- factor(fem_pref$Female_ID, 
+                              levels = c("S-0", "S-1", "S-2", "S-3", "S-4", "H-1", "H-2", "H-3", "H-4", "H-5", "H-6", "H-7", "H-8", "H-9", "H-10", "N-1", "N-2", "N-3"),
+                              labels = c("S-0", "S-1", "S-2", "S-3", "S-4", "H-1", "H-2", "H-3", "H-4", "H-5", "H-6", "H-7", "H-8", "H-9", "H-10", "N-1", "N-2", "N-3"))
+
 str(fem_pref)
 
 ```
