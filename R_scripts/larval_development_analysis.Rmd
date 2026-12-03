@@ -19,32 +19,47 @@ library(ggpubr)
 library(tab)
 library(survival)
 library(survminer)
+library(coxme)
+library(glmmTMB)
 ```
 
-```{r pull caterpillar metadata from github}
-
-dev_data <- curl("https://raw.githubusercontent.com/butterfliesrcool/limenitis_host_plant_dynamics/refs/heads/main/input_csv_files/2024_caterpillar_metadata.csv")
+```{r load data file and check structure}
+# pull data from github 
+dev_data <- curl("https://raw.githubusercontent.com/butterfliesrcool/limenitis_host_plant_dynamics/refs/heads/main/cleaned_data_files/limenitis_development_data_clean.csv")
 dev_data <- read.csv(dev_data, header = TRUE, sep = ",")
 head(dev_data)
 
+# check data structure
+str(dev_data)
+dev_data$Caterpillar_ID <- as.factor(dev_data$Caterpillar_ID)
+dev_data$Collection_Site <- as.factor(dev_data$Collection_Site)
+dev_data$Population <- as.factor(dev_data$Population)
+dev_data$Maternal_ID <- as.factor(dev_data$Maternal_ID)
+dev_data$Host_Plant <- as.factor(dev_data$Host_Plant)
+dev_data$Adult_Phenotype <- as.factor(dev_data$Adult_Phenotype)
+dev_data$Sex <- as.factor(dev_data$Sex)
+
+dev_data$Pupation_Date <- as.Date(dev_data$Pupation_Date)
+dev_data$Eclosion_Date <- as.Date(dev_data$Eclosion_Date)
+dev_data$Egg_Laying_Start <- as.Date(dev_data$Egg_Laying_Start)
+dev_data$Egg_Laying_End <- as.Date(dev_data$Egg_Laying_End)
+
+str(dev_data)
+
 ```
 
-# summary statistics 
-```{r sample sizes}
-
-
+```{r calculate summary statistics}
 
 # samples sizes by population and host plant 
 aggregate(x= dev_data$Caterpillar_ID, by= list(dev_data$Population, dev_data$Host_Plant), FUN= length)
 
 #sample sizes for individuals that survived through eclosion
-dev_data_eclosed <- subset(dev_data, Frozen_Alive_Status == "yes")
-aggregate(x= dev_data_eclosed$Caterpillar_ID, by= list(dev_data_eclosed$Population, dev_data_eclosed$Host_Plant), FUN= length)
+dev_data_survived <- subset(dev_data, Eclosion_Status == "1")
+aggregate(x= dev_data_survived$Caterpillar_ID, by= list(dev_data_survived$Population, dev_data_survived$Host_Plant), FUN= length)
 
 
 ## calculate percent mortality across treatments 
-dev_data_eclosed <- subset(dev_data, Frozen_Alive_Status == "yes")
-survived <- aggregate(x= dev_data_eclosed$Caterpillar_ID, by= list(dev_data_eclosed$Population, dev_data_eclosed$Host_Plant), FUN= length)
+survived <- aggregate(x= dev_data_survived$Caterpillar_ID, by= list(dev_data_survived$Population, dev_data_survived$Host_Plant), FUN= length)
 colnames(survived) <- c("Population", "Host_Plant", "Survived")
 survived$Treatment <- paste(survived$Population, survived$Host_Plant, sep = "_")
 
@@ -56,49 +71,26 @@ total$Treatment <- paste(total$Population, total$Host_Plant, sep = "_")
 #merge 
 mortality_data <- merge(survived, total, by = "Treatment")
 mortality_data$Mortality <- (mortality_data$Total - mortality_data$Survived) / mortality_data$Total * 100
-```
 
-# survival analysis  for (1) time to pupation, (2) time to eclosion 
-
-
-
-```{r clean data for time to eclosion analysis}
-#remove all individuals that did not pupate
-pupated <- subset(dev_data, Pupation_Status == 1)
-dev_data_eclosion <- subset(pupated, select = c(Caterpillar_ID, Host_Plant, Pupation_Date, Eclosion_Status, Eclosion_Date, Sex, Population)) #remove unnecessary columns
-
-# Convert date columns to Date type
-dev_data_eclosion$Pupation_Date <- as.Date(dev_data_eclosion$Pupation_Date, format = "%m/%d/%Y")
-dev_data_eclosion$Eclosion_Date <- as.Date(dev_data_eclosion$Eclosion_Date, format = "%m/%d/%Y")
-
-# calculate developmental days 
-Days_to_Eclosion <- difftime(dev_data_eclosion$Eclosion_Date, dev_data_eclosion$Pupation_Date, units = "days")
-dev_data_eclosion$Days_to_Eclosion <- as.numeric(Days_to_Eclosion)
-
-```
 
 # average developmental time by treatment 
-```{r}
+
 # time to pupation 
-dev_data_pupation_no_na <- subset(dev_data_pupation, Days_to_Pupation != "NA") # remove NAs 
-### save cleaned data set 
-write.csv(dev_data_pupation_no_na,file='/Users/abbyrobinson/Desktop/Host_Plant_Manuscript/limenitis_host_plant_dynamics/Data Files/pupation_data_clean.csv', row.names=FALSE)
-
-
-aggregate(x= dev_data_pupation_no_na$Days_to_Pupation, by= list(dev_data_pupation_no_na$Population, dev_data_pupation_no_na$Host_Plant), FUN=mean)
+dev_data2 <- subset(dev_data, Days_to_Pupation != "NA") # remove NAs 
+aggregate(x= dev_data2$Days_to_Pupation, by= list(dev_data2$Population, dev_data2$Host_Plant), FUN=mean)
 
 #subset by group 
-Aspen <- subset(dev_data_pupation_no_na, Host_Plant == "aspen") 
-Cherry <- subset(dev_data_pupation_no_na, Host_Plant == "cherry") 
+Aspen <- subset(dev_data2, Host_Plant == "aspen") 
+Cherry <- subset(dev_data2, Host_Plant == "cherry") 
 
 #subset by population & host plant 
-North_Aspen <- subset(Aspen, Population == "north") 
-Hybrid_Aspen <- subset(Aspen, Population == "hybrid") 
-South_Aspen <- subset(Aspen, Population == "south")
+North_Aspen <- subset(Aspen, Population == "North") 
+Hybrid_Aspen <- subset(Aspen, Population == "Hybrid") 
+South_Aspen <- subset(Aspen, Population == "South")
 
-North_Cherry <- subset(Cherry, Population == "north") 
-Hybrid_Cherry <- subset(Cherry, Population == "hybrid") 
-South_Cherry <- subset(Cherry, Population == "south")
+North_Cherry <- subset(Cherry, Population == "North") 
+Hybrid_Cherry <- subset(Cherry, Population == "Hybrid") 
+South_Cherry <- subset(Cherry, Population == "South")
 
 #calculate mean & standard error
 
@@ -136,22 +128,22 @@ pup_days_HyC <- Hybrid_Cherry$Days_to_Pupation
 print(sd(pup_days_HyC)/sqrt(length((pup_days_HyC)))) 
 
 # time to eclosion
-dev_data_eclosion_no_na <- subset(dev_data_eclosion, Days_to_Eclosion != "NA") # remove NAs 
+dev_data3 <- subset(dev_data, Days_to_Eclosion != "NA") # remove NAs 
 
-aggregate(dev_data_eclosion_no_na$Days_to_Eclosion, by= list(dev_data_eclosion_no_na$Population, dev_data_eclosion_no_na$Host_Plant), FUN=mean)
+aggregate(dev_data3$Days_to_Eclosion, by= list(dev_data3$Population, dev_data3$Host_Plant), FUN=mean)
 
 #subset by group 
-Aspen <- subset(dev_data_eclosion_no_na, Host_Plant == "aspen") 
-Cherry <- subset(dev_data_eclosion_no_na, Host_Plant == "cherry") 
+Aspen <- subset(dev_data3, Host_Plant == "aspen") 
+Cherry <- subset(dev_data3, Host_Plant == "cherry") 
 
 #subset by population & host plant 
-North_Aspen <- subset(Aspen, Population == "north") 
-Hybrid_Aspen <- subset(Aspen, Population == "hybrid") 
-South_Aspen <- subset(Aspen, Population == "south")
+North_Aspen <- subset(Aspen, Population == "North") 
+Hybrid_Aspen <- subset(Aspen, Population == "Hybrid") 
+South_Aspen <- subset(Aspen, Population == "South")
 
-North_Cherry <- subset(Cherry, Population == "north") 
-Hybrid_Cherry <- subset(Cherry, Population == "hybrid") 
-South_Cherry <- subset(Cherry, Population == "south")
+North_Cherry <- subset(Cherry, Population == "North") 
+Hybrid_Cherry <- subset(Cherry, Population == "Hybrid") 
+South_Cherry <- subset(Cherry, Population == "South")
 
 #calculate mean & standard error
 
@@ -189,214 +181,83 @@ eco_days_HyC <- Hybrid_Cherry$Days_to_Eclosion
 print(sd(eco_days_HyC)/sqrt(length((eco_days_HyC)))) 
 ```
 
-```{r}
-## by sex
-North_Aspen_F <- subset(North_Aspen, Sex == "female") 
-North_Aspen_M <- subset(North_Aspen, Sex == "male") 
+```{r dev time survival models}
+# remove hybrid population for final analysis (sample size is too small)
+str(dev_data2)
+dev_data2_no_hyb <- subset(dev_data2, Population %in% c("South", "North"))
 
-South_Aspen_F <- subset(South_Aspen, Sex == "female")
-South_Aspen_M <- subset(South_Aspen, Sex == "male")
+# pull out only individuals that successfully pupated and eclosed 
+dev_data_eclosed <- subset(dev_data2_no_hyb, Eclosion_Status == "1")
+dev_data_eclosed$Population <- relevel(dev_data_eclosed$Population, ref = "South")
+dev_data_eclosed <- na.omit(dev_data_eclosed)
+dev_data_eclosed$Population <- droplevels(dev_data_eclosed$Population)
 
-North_Cherry_F <- subset(North_Cherry, Sex == "female") 
-North_Cherry_M <- subset(North_Cherry, Sex == "male") 
+str(dev_data_eclosed)
 
-South_Cherry_F <- subset(South_Cherry, Sex == "female")
-South_Cherry_M <- subset(South_Cherry, Sex == "female")
-
-dev_data_eclosion_no_na <- subset(dev_data_eclosion, Days_to_Eclosion != "NA") # remove NAs 
-str(dev_data_eclosion_no_na)
-mean(dev_data_eclosion_no_na$Days_to_Eclosion) 
-eco_days_full <- dev_data_eclosion_no_na$Days_to_Eclosion
-#standard error 
-print(sd(eco_days_full)/sqrt(length((eco_days_full)))) 
-
-```
-
-# plot survival curves 
-```{r pupation time }
-time_to_pupation_plot <- ggsurvplot(survfit(Surv(Days_to_Pupation, Pupation_Status) ~ Host_Plant + Population,
-                   data=dev_data_pupation),
-                   fun = "event", 
-                   pval=FALSE, 
-                   palette = c("purple2", "darkred", "navyblue", "purple2", "darkred", "navyblue"), 
-                   linetype = c("solid", "solid", "solid", "dashed", "dashed", "dashed"),
-                   legend.labs=c("Hybrid/QA", "North/QA", "South/QA", "Hybrid/BC", "North/BC", "South/BC"), 
-                   legend.title="Treatment",
-                   xlab = "Developmental Time (Days)",
-                   xlim = c(15, 50),
-                   ylab = "Pupation Probability",
-                   size = 1,
-                   axes.offset = TRUE)
-
-
-#box plot of average developmental time to pupation
-# grouped boxplot
-pupation_time_box_plot <- ggplot(dev_data_pupation, aes(x=Population, y=Days_to_Pupation, fill=Host_Plant)) +
-  geom_boxplot() +
-  geom_point(color='black', shape = 1, size = 3, position=position_jitterdodge()) +
-  scale_fill_manual(values=c("darkorange", "deepskyblue4"),
-                    labels = c("aspen" = "Quaking Aspen (QA)", "cherry" = "Black Cherry (BC)")) +
-  labs(x = "Population", y = "Pupation Time (Days)", fill = "Host Plant") +
-  scale_x_discrete(limits =  c("hybrid","north", "south"), 
-                   labels = c("hybrid" = expression(Hybrid), "north" = expression(North), "south" = expression(South))) +
-  theme_classic()
-  
-
-# Export to pdf
-ggarrange(time_to_pupation_plot$plot, pupation_time_box_plot, ncol = 1) %>%
-  ggexport(filename = "/Users/abbyrobinson/Desktop/Host_Plant_Manuscript/limenitis_host_plant_dynamics/Figures/pupation_time_plot.pdf")
-
-
-
-#check how pupation time varies by sex and final adult weight 
-ggplot(dev_data_pupation, aes(x=Population, y=Days_to_Pupation, fill=Sex)) + 
-  geom_boxplot() 
-
-#developmental days vs. adult weight
-ggplot(data = dev_data_pupation, aes(x = Days_to_Pupation, y = Adult_Weight)) + 
-  geom_point() + 
-  geom_smooth(method = "lm")
-
-```
-
-```{r eclosion time}
-time_to_eclosion_plot <- ggsurvplot(survfit(Surv(Days_to_Eclosion, Eclosion_Status) ~ Host_Plant + Population,
-                   data=dev_data_eclosion),
-                   data=dev_data_eclosion,
-                   fun = "event", 
-                   pval=FALSE, 
-                   palette = c("purple2", "darkred", "navyblue", "purple2", "darkred", "navyblue"), 
-                   linetype = c("solid", "solid", "solid", "dashed", "dashed", "dashed"),
-                   size = 1,
-                   axes.offset = TRUE)
-
-# grouped boxplot
-ggplot(dev_data_eclosion, aes(x=Population, y=Days_to_Eclosion, fill=Host_Plant)) + 
-    geom_boxplot()
-```
-
-# generalized linear mixed models (GLMMs) for time to pupation 
-
-```{r check data structure}
-str(dev_data_pupation)
-dev_data_pupation$Adult_Wingspan.cm. <- as.numeric(dev_data_pupation$Adult_Wingspan.cm.)
-
-#histogram of response variable 
-
-hist(dev_data_pupation$Days_to_Pupation)  
-
-# check variance and mean to assess for over /  under - dispersion 
-var(dev_data_pupation$Days_to_Pupation, na.rm = TRUE)
-mean(dev_data_pupation$Days_to_Pupation, na.rm = TRUE) 
-# variance is greater than mean, data may be slightly over dispersed 
-```
-
-```{r pupation models}
-dev_data_pupation
-
-# full model
-mod_full <- glmer(Days_to_Pupation ~ Sex + Adult_Weight + Adult_Wingspan.cm. + Host_Plant * Population +
-                    (1|Mother) + (1|Egg_Laying_Start), 
-                  data = dev_data_pupation, family = poisson)
-summary(mod_full) # model is singular 
-
-#remove adult wingspan & egg laying start date random effect 
-mod_full2 <- glmer(Days_to_Pupation ~ Sex + Adult_Weight + Host_Plant * Population +
-                    (1|Mother), family = "poisson", data = dev_data_pupation)
-summary(mod_full2)
-check_singularity(mod_full2) 
-Anova(mod_full2, type = "III") #significant interaction between host plant and population 
-
-reduced_mod1 <- glmer(Days_to_Pupation ~ Host_Plant * Population +
-                    (1|Mother), family = "poisson", data = dev_data_pupation)
-summary(reduced_mod1)
-check_singularity(reduced_mod1) 
-Anova(reduced_mod1, type = "III")
-
-reduced_mod2 <- glmer(Days_to_Pupation ~ Sex + Host_Plant * Population +
-                    (1|Mother), family = "poisson", data = dev_data_pupation)
-summary(reduced_mod2)
-check_singularity(reduced_mod2) 
-Anova(reduced_mod2, type = "III")  #use this model - lower AIC score than reduced_mod1. does not make sense biologically for adult weight to be a predictor of developmental time
-
-reduced_mod3 <- glmer(Days_to_Pupation ~ Adult_Weight + Host_Plant * Population +
-                    (1|Mother), family = "poisson", data = dev_data_pupation)
-summary(reduced_mod3) ## AIC = 810.8 - lowest AIC of the reduced models 
-check_singularity(reduced_mod3) 
-Anova(reduced_mod3, type = "III")
-
-compare_performance(mod_full2, reduced_mod1, reduced_mod2, reduced_mod3)
-#full model has the lowest AIC score
-```
-
-```{r check residuals and model assumptions}
-
-testDispersion(mod_full2)
-
-mod_full2_sim <- simulateResiduals(fittedModel = mod_full2, plot = T)
-
-testUniformity(mod_full2_sim) #suggests model is under dispersed, indicating that the model is over parameterized
-testOutliers(mod_full2_sim)
-testDispersion(mod_full2_sim) 
-testZeroInflation(mod_full2_sim) 
-
-##checking residuals on Reduced model 3
-
-reduced_mod3_sim <- simulateResiduals(fittedModel = reduced_mod3, plot = T)
-testUniformity(reduced_mod3_sim) 
-testOutliers(reduced_mod3_sim)
-testDispersion(reduced_mod3_sim) #model is underdispersed, but the magnitude of the dispersion parameter is very low, so not a big concern
-
-##checking residuals on Reduced model 2
-
-reduced_mod2_sim <- simulateResiduals(fittedModel = reduced_mod2, plot = T)
-testUniformity(reduced_mod2_sim) #significant deviation from uniformity (KS test)
-testOutliers(reduced_mod2_sim)
-testDispersion(reduced_mod2_sim) #model is underdispersed, but the magnitude of the dispersion parameter is very low, so not a big concern
-
-```
-
-```{r pairwise comparisons}
-pairwise_comps <- emmeans(reduced_mod2,  pairwise ~ Host_Plant * Population, adjust = "bonferroni")
-```
-
-# cox proportional hazards models 
-```{r coxph models}
-dev_data_pupation
-dev_data_pupation$Population <- as.factor(dev_data_pupation$Population)
-dev_data_pupation$Population <- relevel(dev_data_pupation$Population, ref = "south")
-
-coxph_mod1 = coxph(Surv(Days_to_Pupation, Pupation_Status) ~ Host_Plant + Population, data=dev_data_pupation)
+# fit cox proportional hazards models for time to pupation 
+coxph_mod1 = coxph(Surv(Days_to_Pupation, Pupation_Status) ~ Host_Plant*Population*Sex*Maternal_ID, data=dev_data_eclosed)
 summary(coxph_mod1)
-coxph_mod1_test = cox.zph(coxph_mod1)
-coxph_mod1_test
 
-ggcoxzph(coxph_mod1_test) #assumptions not violated 
-
-tabcoxph(coxph_mod1)
-tabcoxph(
-  coxph_mod1,
-  columns = c('beta', 'se', 'betaci', 'beta.se', 'beta.ci', 'hr', 'hrci', 'hr.ci', 'z', 'p'))
-
-coxph_mod2 = coxph(Surv(Days_to_Pupation, Pupation_Status) ~ Host_Plant*Population, data=dev_data_pupation)
+coxph_mod2 = coxph(Surv(Days_to_Pupation, Pupation_Status) ~ Host_Plant + Population + Sex + Maternal_ID, data=dev_data_eclosed)
 summary(coxph_mod2)
-coxph_mod2_test = cox.zph(coxph_mod2)
-coxph_mod2_test
+cox.zph(coxph_mod2)
 
-ggcoxzph(coxph_mod2_test)
+coxph_mod3 = coxph(Surv(Days_to_Pupation, Pupation_Status) ~ Host_Plant*Population*Sex, data=dev_data_eclosed)
+summary(coxph_mod3)
+cox.zph(coxph_mod3)
 
-tabcoxph(coxph_mod2)
+coxph_mod4 = coxph(Surv(Days_to_Pupation, Pupation_Status) ~ Host_Plant*Population + Sex, data=dev_data_eclosed)
+summary(coxph_mod4)
+cox.zph(coxph_mod4)
+
+coxph_mod5 = coxph(Surv(Days_to_Pupation, Pupation_Status) ~ Host_Plant*Population, data=dev_data_eclosed)
+summary(coxph_mod5)
+cox.zph(coxph_mod5)
+tabcoxph(coxph_mod5)
+
 tabcoxph(
-  coxph_mod2,
-  columns = c('beta', 'se', 'betaci', 'beta.se', 'beta.ci', 'hr', 'hrci', 'hr.ci', 'z', 'p'))
+  coxph_mod5,
+  columns = c( 'hr', 'hrci', 'hr.ci', 'z', 'p'))
+
+anova(coxph_mod1, coxph_mod2, coxph_mod3, coxph_mod4, coxph_mod5)
+
+# run mixed effect model 
+coxme_mod1 <- coxme(Surv(Days_to_Pupation, Pupation_Status) ~ Host_Plant*Population*Sex + (1|Maternal_ID), data=dev_data_eclosed)
+summary(coxme_mod1)
+Anova(coxme_mod1)
+
+coxme_mod2 <- coxme(Surv(Days_to_Pupation, Pupation_Status) ~ Host_Plant*Population + Sex + (1|Maternal_ID), data=dev_data_eclosed)
+summary(coxme_mod2)
+Anova(coxme_mod2)
+
+coxme_mod3 <- coxme(Surv(Days_to_Pupation, Pupation_Status) ~ Host_Plant*Population + (1|Maternal_ID), data=dev_data_eclosed)
+summary(coxme_mod3)
+Anova(coxme_mod3)
+
+anova(coxme_mod1, coxme_mod2, coxme_mod3)
+
+beta <- fixef(coxme_mod3) # log hazard ratios (fixed effects)
+se <- sqrt(diag(vcov(coxme_mod3))) # standard errors of fixed effects
+
+hr <- exp(beta) # hazard ratios
+lower_95 <- exp(beta - 1.96 * se)
+upper_95 <- exp(beta + 1.96 * se)
+
+results <- data.frame(
+  term = names(beta),
+  hr = hr,
+  ci_lower = lower_95,
+  ci_upper = upper_95
+)
 
 #pairwise comparisons
-pairwise_comps <- pairwise_survdiff(Surv(Days_to_Pupation, Pupation_Status) ~ Host_Plant + Population, 
-                  data = dev_data_pupation, 
+ph1 <- emmeans(coxme_mod3, pairwise ~  Host_Plant*Population, adjust="bonferroni")
+pairwise_comps1 <- pairwise_survdiff(Surv(Days_to_Pupation, Pupation_Status) ~ Host_Plant + Population, 
+                  data = dev_data_eclosed, 
                   p.adjust.method = "bonferroni")
 
 # Extract the p-value matrix
-p_matrix <- pairwise_comps$p.value
+p_matrix <- pairwise_comps1$p.value
 
 # Use as.data.frame() to convert the matrix
 p_df_base <- as.data.frame(p_matrix)
@@ -404,7 +265,307 @@ p_df_base <- as.data.frame(p_matrix)
 # Print the base R data frame
 print(p_df_base)
 ## write output into a CSV file 
-write.csv(p_df_base,file='/Users/abbyrobinson/Desktop/Host_Plant_Manuscript/pupation_time_pairwise_survdiff_output.csv', row.names=FALSE)
+write.csv(p_df_base,file='/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/model_outputs/pupation_time_survdif_output.csv', row.names=FALSE)
 
 ```
+
+```{r dev time GLMMs}
+str(dev_data_eclosed)
+
+# model selection with poisson distribution 
+mod_1 <- glmmTMB(Days_to_Pupation ~ Host_Plant*Population*Sex*Maternal_Oviposition_Preference_Cherry + (1|Maternal_ID),
+                  family = poisson,
+                  data = dev_data_eclosed)
+summary(mod_1)
+check_singularity(mod_1)
+Anova(mod_1)
+
+mod_2 <- glmmTMB(Days_to_Pupation ~ Host_Plant*Population*Maternal_Oviposition_Preference_Cherry + Sex + (1|Maternal_ID),
+                  family = poisson,
+                  data = dev_data_eclosed)
+summary(mod_2)
+Anova(mod_2)
+
+mod_3 <- glmmTMB(Days_to_Pupation ~ Host_Plant*Population*Maternal_Oviposition_Preference_Cherry + (1|Maternal_ID),
+                  family = poisson,
+                  data = dev_data_eclosed)
+summary(mod_3)
+Anova(mod_3)
+
+mod_4 <- glmmTMB(Days_to_Pupation ~ Host_Plant*Population*Maternal_Oviposition_Preference_Cherry,
+                  family = poisson,
+                  data = dev_data_eclosed)
+summary(mod_4)
+Anova(mod_4)
+
+mod_5 <- glmmTMB(Days_to_Pupation ~ Host_Plant*Population + Population*Maternal_Oviposition_Preference_Cherry + (1|Maternal_ID),
+                  family = poisson,
+                  data = dev_data_eclosed)
+summary(mod_5)
+Anova(mod_5)
+
+mod_6 <- glmmTMB(Days_to_Pupation ~ Host_Plant*Population + Maternal_Oviposition_Preference_Cherry + (1|Maternal_ID),
+                  family = poisson,
+                  data = dev_data_eclosed)
+summary(mod_6)
+Anova(mod_6)
+
+mod_7 <- glmmTMB(Days_to_Pupation ~ Host_Plant*Population + (1|Maternal_ID),
+                  family = poisson,
+                  data = dev_data_eclosed)
+summary(mod_7)
+Anova(mod_7)
+
+mod_8 <- glmmTMB(Days_to_Pupation ~ Host_Plant*Population,
+                  family = poisson,
+                  data = dev_data_eclosed)
+summary(mod_8)
+Anova(mod_8)
+
+anova(mod_1, mod_2, mod_3, mod_4, mod_5, mod_6, mod_7, mod_8)
+
+# check residuals for best fit model 
+mod_5_sim <- simulateResiduals(fittedModel = mod_5, plot = T)
+
+## data is underdispersed & significant levene's test 
+leveneTest(Days_to_Pupation ~ Host_Plant, data = dev_data_eclosed)
+leveneTest(Days_to_Pupation ~ Population, data = dev_data_eclosed)
+leveneTest(Days_to_Pupation ~ Host_Plant*Population, data = dev_data_eclosed)
+
+# refit models while accounting for underdispersion and heterogeneity of variance
+mod_9 <- glmmTMB(Days_to_Pupation ~ Host_Plant*Population*Sex*Maternal_Oviposition_Preference_Cherry + (1|Maternal_ID),
+                  family = compois,
+                  dispformula = ~ Host_Plant*Population,
+                  data = dev_data_eclosed)
+summary(mod_9)
+Anova(mod_9)
+
+mod_10 <- glmmTMB(Days_to_Pupation ~ Host_Plant*Population*Maternal_Oviposition_Preference_Cherry + Sex + (1|Maternal_ID),
+                  family = compois,
+                  dispformula = ~ Host_Plant*Population,
+                  data = dev_data_eclosed)
+summary(mod_10)
+Anova(mod_10)
+
+mod_11 <- glmmTMB(Days_to_Pupation ~ Host_Plant*Population*Maternal_Oviposition_Preference_Cherry + (1|Maternal_ID),
+                  family = compois,
+                  dispformula = ~ Host_Plant*Population,
+                  data = dev_data_eclosed)
+summary(mod_11)
+Anova(mod_11)
+
+mod_12 <- glmmTMB(Days_to_Pupation ~ Host_Plant*Population*Maternal_Oviposition_Preference_Cherry,
+                  family = compois,
+                  dispformula = ~ Host_Plant*Population,
+                  data = dev_data_eclosed)
+summary(mod_12)
+Anova(mod_12)
+
+mod_13 <- glmmTMB(Days_to_Pupation ~ Host_Plant*Population + Population*Maternal_Oviposition_Preference_Cherry + (1|Maternal_ID),
+                  family = compois,
+                  dispformula = ~ Host_Plant*Population,
+                  data = dev_data_eclosed)
+summary(mod_13)
+Anova(mod_13)
+
+mod_14 <- glmmTMB(Days_to_Pupation ~ Host_Plant*Population + Maternal_Oviposition_Preference_Cherry + (1|Maternal_ID),
+                  family = compois,
+                  dispformula = ~ Host_Plant*Population,
+                  data = dev_data_eclosed)
+summary(mod_14)
+Anova(mod_14)
+
+mod_15 <- glmmTMB(Days_to_Pupation ~ Host_Plant*Population + (1|Maternal_ID),
+                  family = compois,
+                  dispformula = ~ Host_Plant*Population,
+                  data = dev_data_eclosed)
+summary(mod_15)
+Anova(mod_15)
+
+mod_16 <- glmmTMB(Days_to_Pupation ~ Host_Plant*Population,
+                  family = compois,
+                  dispformula = ~ Host_Plant*Population,
+                  data = dev_data_eclosed)
+summary(mod_16)
+Anova(mod_16)
+
+#compare model fit 
+anova(mod_9, mod_10, mod_11, mod_12, mod_13, mod_14, mod_15, mod_16)
+anova(mod_13, mod_15)
+
+# check residuals for best fit model 
+mod_15_sim <- simulateResiduals(fittedModel = mod_15, plot = T)
+
+# posthoc tests 
+mod_15_ph1 <- emmeans(mod_15,  pairwise ~ Host_Plant*Population, adjust = "bonferroni")
+
+##export results 
+mod_15_ph1_df <- as.data.frame(mod_15_ph1$contrasts)
+write.csv(mod_15_ph1_df,file='/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/model_outputs/pupation_time_emmeans_output.csv', row.names=FALSE)
+
+
+```
+
+
+```{r eclosion time figure}
+
+eclosion_surv_plot <- ggsurvplot(survfit(Surv(Days_to_Eclosion, Eclosion_Status) ~ Host_Plant + Population,
+                   data=dev_data_eclosed),
+                   data=dev_data_eclosed,
+                   fun = "event", 
+                   conf.int = FALSE,
+                   palette = c("#154360", "#154360", "#FF5733", "#FF5733"), 
+                   surv.median.line = "hv",
+                   linetype = c("solid", "dashed","solid", "dashed"), 
+                   legend.title="Treatment",
+                   xlab = "Time (Days)",
+                   xlim = c(1, 10),
+                   ylab = "Eclosion Rate",
+                   size = 1.5,
+                   axes.offset = TRUE)
+
+eclosion_boxplot <- ggplot(dev_data_eclosed, aes(x=Population, y=Days_to_Eclosion, fill=Host_Plant)) +
+    geom_boxplot(position = position_dodge(width = 1)) +
+    geom_point(position = position_jitterdodge(jitter.width = 0.4, dodge.width = 1), aes(fill = Host_Plant),
+             pch = 21, 
+             size = 3) +
+    scale_fill_manual(values=c("#154360", "#FF5733"),
+                    labels = c("aspen" = "Quaking Aspen (QA)", "cherry" = "Black Cherry (BC)")) +
+    labs(x = "Population", y = "Eclosion Time (Days)", fill = "Host Plant") +
+    scale_x_discrete(limits =  c("South", "North"), 
+                   labels = c("South" = expression(South), "North" = expression(North))) +
+   theme_classic()
+```
+
+
+```{r pupation time figures }
+
+time_to_pupation_plot <- ggsurvplot(survfit(Surv(Days_to_Event, Status) ~ Host_Plant + Population,
+                   data=dev_data_pupation_new2),
+                   fun = "event", 
+                   conf.int = FALSE,
+                   palette = c("#154360", "#154360", "#FF5733", "#FF5733"), 
+                   surv.median.line = "hv",
+                   linetype = c("solid", "dashed","solid", "dashed"), 
+                   legend.title="Treatment",
+                   xlab = "Time (Days)",
+                   xlim = c(20, 40),
+                   ylab = "Pupation Rate",
+                   size = 1.5,
+                   axes.offset = TRUE)
+
+pup_time_femID_plot <- ggsurvplot(survfit(Surv(Days_to_Event, Status) ~ Mother,
+                   data=dev_data_pupation_new2),
+                   fun = "event", 
+                   conf.int = FALSE,
+                   palette = c("darkolivegreen4", "darkolivegreen3", "darkolivegreen2", "darkorchid4", "darkorchid2", "orchid3", "orchid1"), 
+                   surv.median.line = "hv",
+                   xlab = "Time (Days)",
+                   xlim = c(20, 40),
+                   ylab = "Pupation Rate",
+                   size = 1.5,
+                   axes.offset = TRUE)
+
+### box plots from mod_7
+mod_7
+lim_data3
+# grouped boxplot
+pup_time_box_plot <- ggplot(lim_data3, aes(x=population, y=days_to_pupation, fill=host_plant)) +
+    geom_boxplot(position = position_dodge(width = 1)) +
+    geom_point(position = position_jitterdodge(jitter.width = 0.4, dodge.width = 1), aes(fill = host_plant),
+             pch = 21, 
+             size = 3) +
+    scale_fill_manual(values=c("#154360", "#FF5733"),
+                    labels = c("aspen" = "Quaking Aspen (QA)", "cherry" = "Black Cherry (BC)")) +
+    labs(x = "Population", y = "Pupation Time (Days)", fill = "Host Plant") +
+    scale_x_discrete(limits =  c("South", "North"), 
+                   labels = c("South" = expression(South), "North" = expression(North))) +
+   ylim(20, 42) +
+   theme_classic() + 
+   theme(legend.position = "none")
+
+# Define new labels as a named vector
+lim_data3$female_ID <- factor(lim_data3$female_ID, 
+                              levels = c("HQ-1", "HQ-2", "VB-1", "VB-3", "BL-1", "BL-2", "BL-3"),
+                              labels = c("S-1", "S-2", "S-3", "S-4", "N-1", "N-2", "N-3"))
+
+pup_time_box_plot_femID <- ggplot(lim_data3, aes(x=female_ID, y=days_to_pupation, fill=female_ID)) +
+    geom_boxplot(position = position_dodge(width = 1)) +
+    geom_point(position = position_jitterdodge(jitter.width = 0.4, dodge.width = 1), aes(fill = female_ID),
+             pch = 21, 
+             size = 3) +
+  scale_fill_manual(values=c("darkorchid4", "darkorchid2", "orchid3", "orchid1", 
+                             "darkolivegreen4", "darkolivegreen3", "darkolivegreen2"),
+                    labels = c("S-1", "S-2", "S-3", "S-4", "N-1", "N-2", "N-3")) + 
+    labs(x = "Maternal ID", y = "Offspring Pupation Time (Days)") + 
+   ylim(20, 42) +
+   theme_classic() + 
+   theme(legend.position = "none")
+
+# Match plots to areas by name
+design_pup <- 
+"AB
+CD"
+
+dev_time_fig <- wrap_plots(A = time_to_pupation_plot$plot, 
+                           B = pup_time_femID_plot$plot, 
+                           C = pup_time_box_plot, 
+                           D = pup_time_box_plot_femID,
+                           design = design_pup)
+
+
+dev_time_fig <- ggsave(dev_time_fig, file = "/Users/abbyrobinson/Desktop/Host_Plant_Manuscript/limenitis_host_plant_dynamics/Figures/dev_time_fig.pdf", width=12, height=10, units=c("in"), useDingbats=FALSE)
+
+lim_data3$female_ID
+pup_time_box_plot_legend <- ggplot(lim_data3, aes(x=population, y=days_to_pupation, fill=host_plant)) +
+    geom_boxplot(position = position_dodge(width = 1)) +
+    geom_point(position = position_jitterdodge(jitter.width = 0.4, dodge.width = 1), aes(fill = host_plant),
+             pch = 21, 
+             size = 3) +
+    scale_fill_manual(values=c("#154360", "#FF5733"),
+                    labels = c("aspen" = "Quaking Aspen (QA)", "cherry" = "Black Cherry (BC)")) +
+    labs(x = "Population", y = "Pupation Time (Days)", fill = "Host Plant") +
+    scale_x_discrete(limits =  c("South", "North"), 
+                   labels = c("South" = expression(South), "North" = expression(North))) +
+   ylim(20, 45) +
+   theme_classic()
+
+pup_time_box_plot_legend <- ggsave(pup_time_box_plot_legend, file = "/Users/abbyrobinson/Desktop/Host_Plant_Manuscript/limenitis_host_plant_dynamics/Figures/pup_time_box_plot_legend.pdf", width=10, height=10, units=c("in"), useDingbats=FALSE)
+
+pup_time_box_plot_femID <- ggplot(lim_data3, aes(x=female_ID, y=days_to_pupation, fill=host_plant)) +
+    geom_boxplot(position = position_dodge(width = 1)) +
+    geom_point(position = position_jitterdodge(jitter.width = 0.4, dodge.width = 1), aes(fill = host_plant),
+             pch = 21, 
+             size = 3) +
+    scale_fill_manual(values=c("#154360", "#FF5733"),
+                    labels = c("aspen" = "Quaking Aspen (QA)", "cherry" = "Black Cherry (BC)")) +
+    labs(x = "Maternal ID", y = "Pupation Time (Days)", fill = "Host Plant") +
+    scale_x_discrete(limits =  c("BL-1", "BL-2", "BL-3", "HQ-1", "HQ-2", "VB-1", "VB-3"), 
+                   labels = c("BL-1" = expression(N-1), 
+                              "BL-2" = expression(N-2),
+                              "BL-3" = expression(N-3),
+                              "HQ-1" = expression(S-1),
+                              "HQ-2" = expression(S-2),
+                              "VB-1" = expression(S-3),
+                              "VB-3" = expression(S-4))) +
+   ylim(20, 45) +
+   theme_classic()
+
+pup_time_box_plot_femID_legend <- ggplot(lim_data3, aes(x=female_ID, y=days_to_pupation, fill=female_ID)) +
+    geom_boxplot(position = position_dodge(width = 1)) +
+    geom_point(position = position_jitterdodge(jitter.width = 0.4, dodge.width = 1), aes(fill = female_ID),
+             pch = 21, 
+             size = 3) +
+  scale_fill_manual(values=c("darkorchid4", "darkorchid2", "orchid3", "orchid1", 
+                             "darkolivegreen4", "darkolivegreen3", "darkolivegreen2"),
+                    labels = c("S-1", "S-2", "S-3", "S-4", "N-1", "N-2", "N-3")) + 
+    labs(x = "Maternal ID", y = "Offspring Pupation Time (Days)") + 
+   ylim(20, 42) +
+   theme_classic()
+
+pup_time_box_plot_femID_legend <- ggsave(pup_time_box_plot_femID_legend, file = "/Users/abbyrobinson/Desktop/Host_Plant_Manuscript/limenitis_host_plant_dynamics/Figures/pup_time_box_plot_femID_legend.pdf", width=12, height=10, units=c("in"), useDingbats=FALSE)
+
+
+```
+
 

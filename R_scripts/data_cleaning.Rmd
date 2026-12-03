@@ -19,6 +19,19 @@ library(egg)
 library(MASS)
 library(curl)
 library(tidyr)
+library(sf)
+library(lubridate)
+library(spData)
+library(ggmap)
+library(sp)
+library(adehabitatHR) 
+library(maps)
+library(rgbif)
+library(tab)
+library(survival)
+library(survminer)
+library(coxme)
+library(glmmTMB)
 ```
 
 
@@ -86,6 +99,11 @@ ovi_data_clean <- subset(ovi_data_clean, Population  %in% c("South", "Hybrid", "
 ovi_data_clean <- subset(ovi_data_clean, select = c(Female_ID, Population, Phenotype, AP_Start, Count_Date, Wing_Condition, Oviposition_Location, Egg_Count, Egg_Laying_Days, Standardized_Egg_Count, Researcher))
 names(ovi_data_clean)[4] <- "Start_Date"
 
+# Define new labels as a named vector
+ovi_data_clean$Female_ID <- factor(ovi_data_clean$Female_ID, 
+                              levels = c("HQ-1", "HQ-2", "VB-1", "VB-3", "WMNF-1", "GMNF-2", "GMNF-3", "GMNF-4", "GMNF-5", "GMNF-7", "GMNF-9", "GMNF-10", "BL-1", "BL-2", "BL-3"),
+                              labels = c("S-1", "S-2", "S-3", "S-4", "H-1", "H-2", "H-3", "H-4", "H-5", "H-6", "H-7", "H-8", "N-1", "N-2", "N-3"))
+
 str(ovi_data_clean)
 ovi_data_clean$Female_ID <- as.factor(ovi_data_clean$Female_ID)
 ovi_data_clean$Population <- as.factor(ovi_data_clean$Population)
@@ -104,21 +122,21 @@ mean(ovi_data_clean$Egg_Count, na.rm = TRUE)
 
 
 # calculate total eggs laid for each female 
-ovi_data_clean3 <- pivot_wider(ovi_data_clean2, 
+ovi_data_clean2 <- pivot_wider(ovi_data_clean, 
                                id_cols = "Female_ID",
                                names_from = "Oviposition_Location", 
                                values_from = "Egg_Count")
-ovi_data_clean3$Total_Egg_Count <- ovi_data_clean3$Aspen + ovi_data_clean3$Cherry
+ovi_data_clean2$Total_Egg_Count <- ovi_data_clean2$Aspen + ovi_data_clean2$Cherry
 
 # calculate proportion of eggs laid on cherry for each female 
-ovi_data_clean3$Cherry_Preference <- ovi_data_clean3$Cherry / ovi_data_clean3$Total_Egg_Count
+ovi_data_clean2$Cherry_Preference <- ovi_data_clean2$Cherry / ovi_data_clean2$Total_Egg_Count
 
 
 # generate data frame with oviposition preference data for each female 
 fem_pref <- subset(ovi_data_clean, select = c(Female_ID, Population, Phenotype, Start_Date, Count_Date, Wing_Condition, Egg_Laying_Days))
 fem_pref <- unique(fem_pref)
 
-fem_pref2 <- merge(fem_pref, ovi_data_clean3, by = "Female_ID")
+fem_pref2 <- merge(fem_pref, ovi_data_clean2, by = "Female_ID")
 str(fem_pref2)
 
 
@@ -128,6 +146,7 @@ write.csv(ovi_data_clean,file='/Users/abbyrobinson/Desktop/Host Plant Project/ho
 
 write.csv(fem_pref2,file='/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/cleaned_data_files/female_preference_clean.csv', row.names=FALSE)
 ```
+
 ```{r clean caterpillar metadata}
 # pull data from github 
 dev_data <- curl("https://raw.githubusercontent.com/butterfliesrcool/limenitis_host_plant_dynamics/refs/heads/main/input_csv_files/2024_caterpillar_metadata.csv")
@@ -152,10 +171,17 @@ populations <- data.frame(
 #merge population data with dev_data
 dev_data <- merge(dev_data, populations, by = "Collection_Site")
 
+
 #remove unnecessary columns
 dev_data1 <- subset(dev_data, select = c(Caterpillar_ID, Collection_Site, Population, Egg_Laying_Date, Mother, Host_Plant, Pupation_Status, Pupation_Date, Eclosion_Status, Eclosion_Date, Adult_Phenotype, Sex, Adult_Wingspan.cm., Adult_Weight)) 
 names(dev_data1)[5] <- "Maternal_ID"
 names(dev_data1)[13] <- "Adult_Wingspan"
+dev_data1$Maternal_ID[is.na(dev_data1$Maternal_ID)] <- "VB-UNK"
+
+#rename female ID codes
+dev_data1$Maternal_ID <- factor(dev_data1$Maternal_ID, 
+                              levels = c("VB-UNK", "HQ-1", "HQ-2", "VB-1", "VB-3", "WMNF-1", "GMNF-2", "GMNF-3", "GMNF-4", "GMNF-5", "GMNF-7", "GMNF-9", "GMNF-10","GMNF-13", "GMNF-16", "BL-1", "BL-2", "BL-3"),
+                              labels = c("S-0", "S-1", "S-2", "S-3", "S-4", "H-1", "H-2", "H-3", "H-4", "H-5", "H-6", "H-7", "H-8", "H-9", "H-10", "N-1", "N-2", "N-3"))
 
 # separate egg laying date into two columns 
 dev_data1[c('Egg_Laying_Start', 'Egg_Laying_End')] <- 
