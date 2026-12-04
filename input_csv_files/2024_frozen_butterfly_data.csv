@@ -1,0 +1,351 @@
+Sample_ID,Sex,Morph,Collecting_Location,Population,Wild_Caught,Date_Collected,Date_Frozen,Frozen_Alive,Box_Number,Prep_Date,Full_Sample_Mass_g,Cyanide_Assay_Complete,Phenol_Assay_Complete,Host_Plant,Extraction_Notes
+ANF-M-3,male,astyanax,ANF,lab_reared_hybrid,no,lab-reared,8/16/2022,unknown,NA,8/21/2024,0.0731,yes,yes,aspen,less than 400ul used in colorimetric assay
+ANF-M-1,male,hybrid,ANF,lab_reared_hybrid,no,lab-reared,8/16/2022,unknown,NA,8/21/2024,0.0763,yes,yes,aspen,less than 400ul used in colorimetric assay
+ANF-2,female,hybrid,ANF,lab_reared_hybrid,no,lab-reared,8/9/2022,unknown,NA,8/21/2024,0.1131,yes,yes,aspen,less than 400ul used in colorimetric assay
+ANF-5,female,astyanax,ANF,lab_reared_hybrid,no,lab-reared,8/9/2022,unknown,NA,8/21/2024,0.1176,yes,yes,aspen,less than 400ul used in colorimetric assay
+ANF-6,female,astyanax,ANF,lab_reared_hybrid,no,lab-reared,8/9/2022,unknown,NA,8/21/2024,0.1439,yes,yes,aspen,less than 400ul used in colorimetric assay
+ANF-1,female,hybrid,ANF,lab_reared_hybrid,no,lab-reared,8/16/2022,unknown,NA,8/21/2024,0.1829,yes,yes,aspen,less than 400ul used in colorimetric assay
+ANF-3,female,hybrid,ANF,lab_reared_hybrid,no,lab-reared,8/9/2022,unknown,NA,8/21/2024,0.2166,yes,yes,aspen,less than 400ul used in colorimetric assay
+ANF-M-4,male,astyanax,ANF,lab_reared_hybrid,no,lab-reared,8/10/2022,unknown,NA,8/21/2024,0.0754,yes,yes,aspen + cherry,less than 400ul used in colorimetric assay
+ANF-M-2,male,hybrid,ANF,lab_reared_hybrid,no,lab-reared,8/9/2022,unknown,NA,8/21/2024,0.15,yes,yes,aspen + cherry,less than 400ul used in colorimetric assay
+ANF-4,female,astyanax,ANF,lab_reared_hybrid,no,lab-reared,8/18/2022,unknown,NA,8/21/2024,0.1154,yes,yes,cherry,less than 400ul used in colorimetric assay
+ANF-7,female,hybrid,ANF,lab_reared_hybrid,no,lab-reared,8/9/2022,unknown,NA,8/21/2024,0.1928,yes,yes,cherry,less than 400ul used in colorimetric assay
+ANF-9,female,arthemis,ANF,lab_reared_hybrid,no,lab-reared,8/16/2022,unknown,NA,8/21/2024,0.1528,yes,yes,NA,less than 400ul used in colorimetric assay
+ANF-8,female,arthemis,ANF,lab_reared_hybrid,no,lab-reared,8/16/2022,unknown,NA,8/21/2024,0.1915,yes,yes,NA,less than 400ul used in colorimetric assay
+BL-2-12,unknown,unknown,BL,lab_reared_north,no,lab-reared,9/3/2024,no,9,11/6/2024,0.119,yes,yes,aspen,less than 400ul used in colorimetric assay
+BL-3-18,male,arthemis,BL,lab_reared_north,no,lab-reared,9/10/2024,yes,10,12/6/2024,0.1231,yes,yes,aspen,
+BL-2-53,female,arthemis,BL,lab_reared_north,no,lab-reared,9/12/2024,yes,8,12/4/2024,0.1412,yes,yes,aspen,
+BL-2-49,male,arthemis,BL,lab_reared_north,no,lab-reared,9/6/2024,yes,9,12/2/2024,0.1537,yes,yes,aspen,
+BL-3-45,female,arthemis,BL,lab_reared_north,no,lab-reared,9/20/2024,yes,8,12/4/2024,0.1564,yes,yes,aspen,
+BL-2-46,male,arthemis,BL,lab_reared_north,no,lab-reared,9/9/2024,yes,10,12/6/2024,0.1581,yes,yes,aspen,
+BL-2-11,male,arthemis,BL,lab_reared_north,no,lab-reared,9/3/2024,yes,9,11/15/2024,0.1594,yes,yes,aspen,
+BL-3-4,male,arthemis,BL,lab_reared_north,no,lab-reared,9/1/2024,yes,10,12/8/2024,0.1827,yes,yes,aspen,
+BL-2-27,female,arthemis,BL,lab_reared_north,no,lab-reared,9/5/2024,yes,9,11/15/2024,0.1879,yes,yes,aspen,
+BL-2-50,male,arthemis,BL,lab_reared_north,no,lab-reared,9/16/2024,yes,4,12/13/2024,0.1887,yes,yes,aspen,
+BL-3-43,male,arthemis,BL,lab_reared_north,no,lab-reared,9/16/2024,yes,4,12/13/2024,0.1945,yes,yes,aspen,
+BL-3-33,female,arthemis,BL,lab_reared_north,no,lab-reared,9/10/2024,yes,9,11/19/2024,0.2008,yes,yes,aspen,
+BL-1-1,male,arthemis,BL,lab_reared_north,no,lab-reared,8/31/2024,yes,9,11/15/2024,0.2051,yes,yes,aspen,
+BL-2-5,male,arthemis,BL,lab_reared_north,no,lab-reared,8/30/2024,yes,9,11/15/2024,0.2066,yes,yes,aspen,
+BL-2-13,male,arthemis,BL,lab_reared_north,no,lab-reared,9/2/2024,yes,10,12/8/2024,0.2074,yes,yes,aspen,
+BL-3-6,male,arthemis,BL,lab_reared_north,no,lab-reared,9/6/2024,yes,9,11/19/2024,0.2083,yes,yes,aspen,
+BL-2-24,female,arthemis,BL,lab_reared_north,no,lab-reared,9/3/2024,yes,9,11/15/2024,0.2126,yes,yes,aspen,
+BL-3-32,male,arthemis,BL,lab_reared_north,no,lab-reared,9/13/2024,yes,8,12/4/2024,0.2148,yes,yes,aspen,
+BL-2-16,female,arthemis,BL,lab_reared_north,no,lab-reared,9/3/2024,yes,9,11/15/2024,0.2171,yes,yes,aspen,
+BL-2-22,female,arthemis,BL,lab_reared_north,no,lab-reared,9/6/2024,yes,9,11/15/2024,0.219,yes,yes,aspen,
+BL-2-15,male,arthemis,BL,lab_reared_north,no,lab-reared,9/2/2024,yes,10,12/8/2024,0.2256,yes,yes,aspen,
+BL-2-6,male,arthemis,BL,lab_reared_north,no,lab-reared,8/31/2024,yes,10,12/9/2024,0.2324,yes,yes,aspen,
+BL-2-52,female,arthemis,BL,lab_reared_north,no,lab-reared,9/6/2024,yes,9,11/19/2024,0.2327,yes,yes,aspen,
+BL-3-17,female,arthemis,BL,lab_reared_north,no,lab-reared,9/6/2024,yes,9,11/19/2024,0.2354,yes,yes,aspen,
+BL-3-16,female,arthemis,BL,lab_reared_north,no,lab-reared,9/8/2024,yes,10,12/6/2024,0.238,yes,yes,aspen,
+BL-3-44,female,arthemis,BL,lab_reared_north,no,lab-reared,9/19/2024,yes,8,12/4/2024,0.2415,yes,yes,aspen,
+BL-2-47,male,arthemis,BL,lab_reared_north,no,lab-reared,9/7/2024,yes,10,12/8/2024,0.2432,yes,yes,aspen,
+BL-3-34,male,arthemis,BL,lab_reared_north,no,lab-reared,9/10/2024,yes,9,11/19/2024,0.2445,yes,yes,aspen,
+BL-2-44,male,arthemis,BL,lab_reared_north,no,lab-reared,9/11/2024,yes,4,12/19/2024,0.2475,yes,yes,aspen,
+BL-2-26,male,arthemis,BL,lab_reared_north,no,lab-reared,9/7/2024,yes,10,12/8/2024,0.2492,yes,yes,aspen,
+BL-1-2,male,arthemis,BL,lab_reared_north,no,lab-reared,9/2/2024,yes,10,12/8/2024,0.2552,yes,yes,aspen,
+BL-2-10,female,arthemis,BL,lab_reared_north,no,lab-reared,9/1/2024,yes,10,12/8/2024,0.2562,yes,yes,aspen,
+BL-2-4,unknown,unknown,BL,lab_reared_north,no,lab-reared,9/2/2024,no,10,11/6/2024,0.2573,yes,yes,aspen,less than 400ul used in colorimetric assay
+BL-2-9,male,arthemis,BL,lab_reared_north,no,lab-reared,8/30/2024,yes,9,11/15/2024,0.2625,yes,yes,aspen,
+BL-2-8,male,arthemis,BL,lab_reared_north,no,lab-reared,8/31/2024,yes,9,11/15/2024,0.2663,yes,yes,aspen,
+BL-2-14,male,arthemis,BL,lab_reared_north,no,lab-reared,8/31/2024,yes,10,12/6/2024,0.2714,yes,yes,aspen,
+BL-2-45,male,arthemis,BL,lab_reared_north,no,lab-reared,9/9/2024,yes,10,12/6/2024,0.2743,yes,yes,aspen,
+BL-2-3,female,arthemis,BL,lab_reared_north,no,lab-reared,9/5/2024,yes,9,11/19/2024,0.289,yes,yes,aspen,
+BL-2-1,female,arthemis,BL,lab_reared_north,no,lab-reared,9/1/2024,yes,10,12/6/2024,0.3657,yes,yes,aspen,
+BL-2-23,unknown,pupa,BL,lab_reared_north,no,lab-reared,9/18/2024,no,1,NA,NA,NA,NA,aspen,
+BL-1-3,unknown,pupa,BL,lab_reared_north,no,lab-reared,9/18/2024,no,1,NA,NA,NA,NA,aspen,
+BL-3-1,unknown,pupa,BL,lab_reared_north,no,lab-reared,9/18/2024,no,1,NA,NA,NA,NA,aspen,
+BL-2-2,unknown,pupa,BL,lab_reared_north,no,lab-reared,9/18/2024,no,1,NA,NA,NA,NA,aspen,
+BL-1-9,unknown,pupa,BL,lab_reared_north,no,lab-reared,9/25/2024,no,1,NA,NA,NA,NA,aspen,
+BL-2-48,unknown,pupa,BL,lab_reared_north,no,lab-reared,9/25/2024,no,1,NA,NA,NA,NA,aspen,
+BL-2-62,male,arthemis,BL,lab_reared_north,no,lab-reared,9/12/2024,yes,8,12/4/2024,0.1378,yes,yes,cherry,
+BL-2-28,male,arthemis,BL,lab_reared_north,no,lab-reared,9/19/2024,yes,8,12/4/2024,0.1382,yes,yes,cherry,
+BL-2-66,male,arthemis,BL,lab_reared_north,no,lab-reared,9/13/2024,yes,8,12/4/2024,0.1414,yes,yes,cherry,
+BL-2-59,male,arthemis,BL,lab_reared_north,no,lab-reared,9/15/2024,yes,4,12/19/2024,0.1505,yes,yes,cherry,
+BL-2-60,male,arthemis,BL,lab_reared_north,no,lab-reared,9/13/2024,yes,8,12/4/2024,0.1563,yes,yes,cherry,
+BL-2-40,male,arthemis,BL,lab_reared_north,no,lab-reared,9/13/2024,yes,8,12/4/2024,0.1603,yes,yes,cherry,
+BL-3-23,female,arthemis,BL,lab_reared_north,no,lab-reared,9/19/2024,yes,9,11/15/2024,0.1605,yes,yes,cherry,
+BL-2-58,male,arthemis,BL,lab_reared_north,no,lab-reared,9/19/2024,yes,8,12/4/2024,0.1619,yes,yes,cherry,
+BL-1-10,male,arthemis,BL,lab_reared_north,no,lab-reared,9/12/2024,yes,8,12/6/2024,0.1679,yes,yes,cherry,
+BL-3-39,male,arthemis,BL,lab_reared_north,no,lab-reared,9/18/2024,yes,9,11/15/2024,0.1685,yes,yes,cherry,
+BL-3-40,female,arthemis,BL,lab_reared_north,no,lab-reared,9/22/2024,yes,8,12/4/2024,0.1697,yes,yes,cherry,
+BL-2-20,male,arthemis,BL,lab_reared_north,no,lab-reared,9/8/2024,yes,10,12/6/2024,0.1716,yes,yes,cherry,
+BL-2-56,female,arthemis,BL,lab_reared_north,no,lab-reared,9/15/2024,yes,4,12/19/2024,0.187,yes,yes,cherry,
+BL-2-57,male,arthemis,BL,lab_reared_north,no,lab-reared,9/15/2024,yes,8,12/4/2024,0.1941,yes,yes,cherry,
+BL-1-8,female,arthemis,BL,lab_reared_north,no,lab-reared,9/19/2024,yes,8,12/4/2024,0.1958,yes,yes,cherry,
+BL-3-22,male,arthemis,BL,lab_reared_north,no,lab-reared,9/5/2024,yes,9,11/15/2024,0.2037,yes,yes,cherry,
+BL-2-61,male,arthemis,BL,lab_reared_north,no,lab-reared,9/13/2024,yes,8,12/4/2024,0.205,yes,yes,cherry,
+BL-3-3,male,arthemis,BL,lab_reared_north,no,lab-reared,9/14/2024,yes,4,12/10/2024,0.2086,yes,yes,cherry,
+BL-2-37,male,arthemis,BL,lab_reared_north,no,lab-reared,9/7/2024,yes,10,12/9/2024,0.2126,yes,yes,cherry,
+BL-2-63,female,arthemis,BL,lab_reared_north,no,lab-reared,9/17/2024,yes,8,12/4/2024,0.215,yes,yes,cherry,
+BL-1-4,female,arthemis,BL,lab_reared_north,no,lab-reared,9/5/2024,yes,10,12/9/2024,0.2187,yes,yes,cherry,
+BL-1-6,male,arthemis,BL,lab_reared_north,no,lab-reared,9/11/2024,yes,4,12/10/2024,0.2306,yes,yes,cherry,
+BL-2-65,female,arthemis,BL,lab_reared_north,no,lab-reared,9/15/2024,yes,8,12/4/2024,0.2584,yes,yes,cherry,
+BL-1-5,female,arthemis,BL,lab_reared_north,no,lab-reared,9/11/2024,yes,4,12/9/2024,0.2608,yes,yes,cherry,
+BL-2-39,male,arthemis,BL,lab_reared_north,no,lab-reared,9/14/2024,yes,4,12/13/2024,0.2643,yes,yes,cherry,
+BL-3-37,female,arthemis,BL,lab_reared_north,no,lab-reared,9/20/2024,yes,8,12/4/2024,0.265,yes,yes,cherry,
+BL-1-11,male,arthemis,BL,lab_reared_north,no,lab-reared,9/11/2024,yes,4,12/13/2024,0.2781,yes,yes,cherry,
+BL-3-35,female,arthemis,BL,lab_reared_north,no,lab-reared,9/19/2024,yes,9,11/15/2024,0.2979,yes,yes,cherry,
+BL-3-28,male,arthemis,BL,lab_reared_north,no,lab-reared,9/14/2024,yes,4,12/9/2024,0.3057,yes,yes,cherry,
+BL-2-64,female,arthemis,BL,lab_reared_north,no,lab-reared,9/15/2024,yes,8,12/6/2024,0.3354,yes,yes,cherry,
+BL-2-7,unknown,pupa,BL,lab_reared_north,no,lab-reared,9/18/2024,no,1,NA,NA,NA,NA,cherry,
+BL-3-13,unknown,pupa,BL,lab_reared_north,no,lab-reared,9/25/2024,no,1,NA,NA,NA,NA,cherry,
+BL-3-19,unknown,pupa,BL,lab_reared_north,no,lab-reared,9/25/2024,no,1,NA,NA,NA,NA,cherry,
+BL-2-35,unknown,pupa,BL,lab_reared_north,no,lab-reared,9/25/2024,no,1,NA,NA,NA,NA,cherry,
+BL-2-55,unknown,pupa,BL,lab_reared_north,no,lab-reared,9/25/2024,no,1,NA,NA,NA,NA,cherry,
+BL-2-25,female,arthemis,BL,lab_reared_north,no,lab-reared,9/3/2024,yes,9,11/15/2024,0.2577,yes,yes,aspen + cherry,less than 400ul used in colorimetric assay
+GMNF-16-2,unknown,arthemis,GMNF,lab_reared_hybrid,no,lab-reared,unknown,unknown,9,10/30/2024,0.0774,yes,yes,aspen,less than 400ul used in colorimetric assay
+GMNF-7-3,male,arthemis,GMNF,lab_reared_hybrid,no,lab-reared,8/7/2024,yes,4,12/10/2024,0.1235,yes,yes,aspen,
+GMNF-3-13,male,astyanax,GMNF,lab_reared_hybrid,no,lab-reared,8/12/2024,yes,4,12/19/2024,0.1633,yes,yes,aspen,
+GMNF-16-1,male,arthemis,GMNF,lab_reared_hybrid,no,lab-reared,unknown,yes,4,12/10/2024,0.1655,yes,yes,aspen,
+GMNF-3-7,female,astyanax,GMNF,lab_reared_hybrid,no,lab-reared,8/5/2024,yes,4,12/10/2024,0.1961,yes,yes,aspen,
+GMNF-7-17,male,arthemis,GMNF,lab_reared_hybrid,no,lab-reared,8/19/2024,yes,4,12/13/2024,0.2046,yes,yes,aspen,
+GMNF-16-3,female,arthemis,GMNF,lab_reared_hybrid,no,lab-reared,unknown,yes,4,12/10/2024,0.2153,yes,yes,aspen,
+GMNF-3-12,female,astyanax,GMNF,lab_reared_hybrid,no,lab-reared,7/31/2024,yes,4,12/10/2024,0.3679,yes,yes,aspen,
+Vt.FM#8.22,unknown,pupa,GMNF,lab_reared_hybrid,no,lab-reared,8/31/2023,no,1,NA,NA,NA,NA,aspen,
+Vt.FM#2.1,unknown,pupa,GMNF,lab_reared_hybrid,no,lab-reared,8/31/2023,no,1,NA,NA,NA,NA,aspen,
+Vt.FM#8.21,unknown,unknown,GMNF,lab_reared_hybrid,no,lab-reared,unknown,unknown,1,NA,NA,NA,NA,aspen,
+Vt.FM#8.20,unknown,unknown,GMNF,lab_reared_hybrid,no,lab-reared,unknown,unknown,1,NA,NA,NA,NA,aspen,
+Vt.FM#8.8,unknown,pupa,GMNF,lab_reared_hybrid,no,lab-reared,unknown,unknown,1,NA,NA,NA,NA,aspen,
+NA-1,unknown,unknown,GMNF,lab_reared_hybrid,no,lab-reared,unknown,unknown,3,10/23/2024,0.0835,yes,yes,cherry,less than 400ul used in colorimetric assay
+GMNF-7-10,male,arthemis,GMNF,lab_reared_hybrid,no,lab-reared,8/7/2024,yes,4,12/19/2024,0.1411,yes,yes,cherry,
+GMNF-7-7,male,arthemis,GMNF,lab_reared_hybrid,no,lab-reared,8/7/2024,yes,4,12/13/2024,0.1661,yes,yes,cherry,
+GMNF-7-11,male,arthemis,GMNF,lab_reared_hybrid,no,lab-reared,8/9/2024,yes,4,12/19/2024,0.2402,yes,yes,cherry,
+GMNF-16-4,male,arthemis,GMNF,lab_reared_hybrid,no,lab-reared,unknown,unknown,9,10/30/2024,0.2483,yes,yes,cherry,less than 400ul used in colorimetric assay
+GMNF-2-5,female,arthemis,GMNF,lab_reared_hybrid,no,lab-reared,8/19/2024,yes,9,11/19/2024,0.2485,yes,yes,cherry,
+GMNF-7-13,unknown,pupa,GMNF,lab_reared_hybrid,no,lab-reared,9/18/2024,no,1,NA,NA,NA,NA,cherry,
+Vt.FM#8.35,male,arthemis,GMNF,lab_reared_hybrid,no,lab-reared,unknown,yes,10,12/8/2024,0.123,yes,yes,laid on aspen (switched to cherry),
+Vt.FM#8.27,male,arthemis,GMNF,lab_reared_hybrid,no,lab-reared,unknown,yes,10,12/6/2024,0.1345,yes,yes,laid on aspen (switched to cherry),
+Vt.FM#8.34,female,arthemis,GMNF,lab_reared_hybrid,no,lab-reared,unknown,yes,10,12/8/2024,0.1563,yes,yes,laid on aspen (switched to cherry),
+Vt.FM#8.15,female,arthemis,GMNF,lab_reared_hybrid,no,lab-reared,unknown,yes,10,12/8/2024,0.2099,yes,yes,laid on aspen (switched to cherry),
+Vt.FM#8.24,female,arthemis,GMNF,lab_reared_hybrid,no,lab-reared,unknown,yes,10,12/8/2024,0.225,yes,yes,laid on aspen (switched to cherry),
+Vt.FM#8.6,female,arthemis,GMNF,lab_reared_hybrid,no,lab-reared,unknown,yes,10,12/6/2024,0.2366,yes,yes,laid on aspen (switched to cherry),
+Vt.FM#8.13,unknown,pupa,GMNF,lab_reared_hybrid,no,lab-reared,8/31/2023,no,1,NA,NA,NA,NA,laid on aspen (switched to cherry),
+HQ-1-24,male,astyanax,HQ,lab_reared_south,no,lab-reared,7/14/2024,yes,9,12/2/2024,0.2564,yes,yes,aspen,
+HQ-1-26,male,astyanax,HQ,lab_reared_south,no,lab-reared,7/11/2024,yes,9,12/2/2024,0.2774,yes,yes,aspen,
+HQ-1-35,male,astyanax,HQ,lab_reared_south,no,lab-reared,7/16/2024,yes,4,12/10/2024,0.2842,yes,yes,aspen,
+HQ-1-6,female,astyanax,HQ,lab_reared_south,no,lab-reared,7/11/2024,yes,9,12/2/2024,0.2911,yes,yes,aspen,
+HQ-1-16,male,astyanax,HQ,lab_reared_south,no,lab-reared,7/13/2024,yes,9,11/19/2024,0.3038,yes,yes,aspen,
+HQ-1-5,male,astyanax,HQ,lab_reared_south,no,lab-reared,7/11/2024,yes,9,12/2/2024,0.3076,yes,yes,aspen,
+HQ-1-36,male,astyanax,HQ,lab_reared_south,no,lab-reared,7/14/2024,yes,9,11/22/2024,0.316,yes,yes,aspen,
+HQ-1-4,female,astyanax,HQ,lab_reared_south,no,lab-reared,7/10/2024,yes,9,12/2/2024,0.3182,yes,yes,aspen,
+HQ-1-32,male,astyanax,HQ,lab_reared_south,no,lab-reared,7/13/2024,yes,9,11/19/2024,0.3204,yes,yes,aspen,
+HQ-1-23,female,astyanax,HQ,lab_reared_south,no,lab-reared,7/14/2024,yes,9,11/22/2024,0.3263,yes,yes,aspen,
+HQ-1-20,male,astyanax,HQ,lab_reared_south,no,lab-reared,7/14/2024,yes,9,12/2/2024,0.3331,yes,yes,aspen,
+HQ-2-3,female,astyanax,HQ,lab_reared_south,no,lab-reared,7/17/2024,yes,4,12/10/2024,0.3333,yes,yes,aspen,
+HQ-1-22,male,astyanax,HQ,lab_reared_south,no,lab-reared,7/13/2024,yes,9,11/19/2024,0.3422,yes,yes,aspen,
+HQ-1-25,male,astyanax,HQ,lab_reared_south,no,lab-reared,7/12/2024,yes,9,11/19/2024,0.3442,yes,yes,aspen,
+HQ-2-30,male,astyanax,HQ,lab_reared_south,no,lab-reared,7/16/2024,yes,4,12/10/2024,0.3516,yes,yes,aspen,
+HQ-2-34,unknown,astyanax,HQ,lab_reared_south,no,lab-reared,7/20/2024,yes,9,11/15/2024,0.3536,yes,yes,aspen,
+HQ-1-7,male,astyanax,HQ,lab_reared_south,no,lab-reared,7/12/2024,yes,9,11/19/2024,0.3838,yes,yes,aspen,
+HQ-2-31,female,astyanax,HQ,lab_reared_south,no,lab-reared,7/15/2024,yes,9,12/2/2024,0.3918,yes,yes,aspen,
+NA-2,male,astyanax,HQ,lab_reared_south,no,lab-reared,unknown,unknown,3,10/23/2024,0.032,yes,yes,cherry,less than 400ul used in colorimetric assay
+NA-3,unknown,astyanax,HQ,lab_reared_south,no,lab-reared,unknown,unknown,3,10/10/2024,0.0381,yes,yes,cherry,less than 400ul used in colorimetric assay
+HQ-2-46,male,astyanax,HQ,lab_reared_south,no,lab-reared,7/20/2024,yes,9,11/15/2024,0.1236,yes,yes,cherry,
+HQ-2-43,female,astyanax,HQ,lab_reared_south,no,lab-reared,7/18/2024,yes,4,12/10/2024,0.1619,yes,yes,cherry,
+HQ-2-47,unknown,astyanax,HQ,lab_reared_south,no,lab-reared,7/20/2024,yes,9,11/15/2024,0.1628,yes,yes,cherry,less than 400ul used in colorimetric assay
+HQ-2-44,male,astyanax,HQ,lab_reared_south,no,lab-reared,7/18/2024,yes,4,12/10/2024,0.1896,yes,yes,cherry,
+HQ-2-42,female,astyanax,HQ,lab_reared_south,no,lab-reared,7/18/2024,yes,4,12/10/2024,0.1914,yes,yes,cherry,
+HQ-2-45,female,astyanax,HQ,lab_reared_south,no,lab-reared,7/19/2024,yes,9,12/2/2024,0.2041,yes,yes,cherry,
+HQ-2-17,male,astyanax,HQ,lab_reared_south,no,lab-reared,7/12/2024,yes,9,11/19/2024,0.2046,yes,yes,cherry,
+HQ-2-39,female,astyanax,HQ,lab_reared_south,no,lab-reared,7/16/2024,yes,4,12/10/2024,0.2221,yes,yes,cherry,
+HQ-2-27,female,astyanax,HQ,lab_reared_south,no,lab-reared,7/16/2024,yes,4,12/10/2024,0.2248,yes,yes,cherry,
+HQ-2-40,male,astyanax,HQ,lab_reared_south,no,lab-reared,7/17/2024,yes,4,12/9/2024,0.2266,yes,yes,cherry,
+HQ-2-28,unknown,astyanax,HQ,lab_reared_south,no,lab-reared,7/20/2024,no,4,10/30/2024,0.2276,yes,yes,cherry,less than 400ul used in colorimetric assay
+HQ-1-1,male,astyanax,HQ,lab_reared_south,no,lab-reared,7/15/2024,yes,9,11/22/2024,0.2344,yes,yes,cherry,
+HQ-2-41,male,astyanax,HQ,lab_reared_south,no,lab-reared,7/17/2024,yes,4,12/10/2024,0.2393,yes,yes,cherry,
+HQ-2-4,male,astyanax,HQ,lab_reared_south,no,lab-reared,7/12/2024,yes,9,12/2/2024,0.248,yes,yes,cherry,
+HQ-2-6,male,astyanax,HQ,lab_reared_south,no,lab-reared,7/17/2024,yes,4,12/9/2024,0.2482,yes,yes,cherry,
+HQ-2-14,male,astyanax,HQ,lab_reared_south,no,lab-reared,7/14/2024,yes,9,11/22/2024,0.2528,yes,yes,cherry,
+HQ-2-5,male,astyanax,HQ,lab_reared_south,no,lab-reared,7/12/2024,yes,9,12/2/2024,0.2569,yes,yes,cherry,
+HQ-2-15,male,astyanax,HQ,lab_reared_south,no,lab-reared,7/14/2024,yes,9,11/22/2024,0.2654,yes,yes,cherry,
+HQ-2-19,female,astyanax,HQ,lab_reared_south,no,lab-reared,7/15/2024,yes,9,12/2/2024,0.3199,yes,yes,cherry,
+HQ-2-12,male,astyanax,HQ,lab_reared_south,no,lab-reared,7/13/2024,yes,9,11/15/2024,0.33,yes,yes,cherry,
+HQ-2-21,female,astyanax,HQ,lab_reared_south,no,lab-reared,7/15/2024,yes,9,12/2/2024,0.3399,yes,yes,cherry,
+HQ-1-42,female,astyanax,HQ,lab_reared_south,no,lab-reared,7/17/2024,yes,4,12/9/2024,0.3635,yes,yes,cherry,
+HQ-1-8,female,astyanax,HQ,lab_reared_south,no,lab-reared,7/16/2024,yes,4,12/10/2024,0.3679,yes,yes,cherry,
+HQ-2-38,female,astyanax,HQ,lab_reared_south,no,lab-reared,7/16/2024,yes,NA,NA,NA,NA,NA,cherry,
+VB-1-38,unknown,unknown,VB,lab_reared_south,no,lab-reared,9/22/2024,no,8,11/6/2024,0.1172,yes,yes,aspen,less than 400ul used in colorimetric assay
+VB-1-1,male,astyanax,VB,lab_reared_south,no,lab-reared,9/14/2024,yes,4,12/9/2024,0.2549,yes,yes,aspen,
+VB-1-7,male,astyanax,VB,lab_reared_south,no,lab-reared,9/11/2024,yes,4,12/19/2024,0.2554,yes,yes,aspen,
+VB-1-39,male,astyanax,VB,lab_reared_south,no,lab-reared,9/17/2024,yes,8,12/4/2024,0.2618,yes,yes,aspen,
+VB-1-30,female,astyanax,VB,lab_reared_south,no,lab-reared,9/14/2024,yes,4,12/9/2024,0.265,yes,yes,aspen,
+VB-1-41,female,astyanax,VB,lab_reared_south,no,lab-reared,9/17/2024,yes,8,12/4/2024,0.281,yes,yes,aspen,
+VB-1-4,male,astyanax,VB,lab_reared_south,no,lab-reared,9/17/2024,yes,8,12/4/2024,0.2848,yes,yes,aspen,
+VB-1-33,female,astyanax,VB,lab_reared_south,no,lab-reared,9/14/2024,yes,4,12/19/2024,0.2921,yes,yes,aspen,
+VB-1-35,male,astyanax,VB,lab_reared_south,no,lab-reared,9/16/2024,yes,4,12/13/2024,0.3052,yes,yes,aspen,
+VB-1-5,male,astyanax,VB,lab_reared_south,no,lab-reared,9/11/2024,yes,4,12/13/2024,0.3509,yes,yes,aspen,
+VB-1-37,male,astyanax,VB,lab_reared_south,no,lab-reared,9/17/2024,yes,8,12/4/2024,0.3813,yes,yes,aspen,
+VB-1-2,female,astyanax,VB,lab_reared_south,no,lab-reared,9/14/2024,yes,4,12/19/2024,0.3835,yes,yes,aspen,
+VB-1-28,male,astyanax,VB,lab_reared_south,no,lab-reared,9/16/2024,yes,4,12/13/2024,0.3852,yes,yes,aspen,
+VB-1-34,male,astyanax,VB,lab_reared_south,no,lab-reared,9/14/2024,yes,4,12/9/2024,0.4052,yes,yes,aspen,
+VB-1-6,female,astyanax,VB,lab_reared_south,no,lab-reared,9/13/2024,yes,8,12/4/2024,0.4185,yes,yes,aspen,
+VB-1-36,male,astyanax,VB,lab_reared_south,no,lab-reared,9/17/2024,yes,9,11/19/2024,0.4339,yes,yes,aspen,
+VB-1-40,male,astyanax,VB,lab_reared_south,no,lab-reared,9/17/2024,yes,8,12/4/2024,0.4489,yes,yes,aspen,
+VB-1-3,female,astyanax,VB,lab_reared_south,no,lab-reared,9/15/2024,yes,4,12/13/2024,0.4946,yes,yes,aspen,
+VB-UNK-7,male,astyanax,VB,lab_reared_south,no,lab-reared,9/12/2024,yes,8,12/4/2024,0.2262,yes,yes,cherry,
+VB-1-20,male,astyanax,VB,lab_reared_south,no,lab-reared,9/13/2024,yes,8,12/6/2024,0.2345,yes,yes,cherry,
+VB-1-15,male,astyanax,VB,lab_reared_south,no,lab-reared,9/17/2024,yes,8,12/4/2024,0.2414,yes,yes,cherry,
+VB-3-2,male,astyanax,VB,lab_reared_south,no,lab-reared,9/12/2024,yes,8,12/4/2024,0.2522,yes,yes,cherry,
+VB-UNK-8,male,astyanax,VB,lab_reared_south,no,lab-reared,9/9/2024,yes,10,12/6/2024,0.2578,yes,yes,cherry,
+VB-1-13,male,astyanax,VB,lab_reared_south,no,lab-reared,9/14/2024,yes,4,12/13/2024,0.2706,yes,yes,cherry,
+VB-1-19,male,astyanax,VB,lab_reared_south,no,lab-reared,9/19/2024,yes,8,12/4/2024,0.2706,yes,yes,cherry,
+VB-3-1,male,astyanax,VB,lab_reared_south,no,lab-reared,9/17/2024,yes,8,12/4/2024,0.271,yes,yes,cherry,
+VB-1-8,male,astyanax,VB,lab_reared_south,no,lab-reared,9/11/2024,yes,4,12/19/2024,0.2857,yes,yes,cherry,
+VB-1-18,female,astyanax,VB,lab_reared_south,no,lab-reared,9/15/2024,yes,4,12/19/2024,0.3179,yes,yes,cherry,
+VB-1-9,female,astyanax,VB,lab_reared_south,no,lab-reared,9/15/2024,yes,4,12/13/2024,0.318,yes,yes,cherry,
+VB-1-24,male,astyanax,VB,lab_reared_south,no,lab-reared,9/14/2024,yes,4,12/9/2024,0.3209,yes,yes,cherry,
+VB-UNK-6,male,astyanax,VB,lab_reared_south,no,lab-reared,9/7/2024,yes,10,12/9/2024,0.3262,yes,yes,cherry,
+VB-1-16,male,astyanax,VB,lab_reared_south,no,lab-reared,9/17/2024,yes,9,12/2/2024,0.3536,yes,yes,cherry,
+VB-3-4,female,astyanax,VB,lab_reared_south,no,lab-reared,9/19/2024,yes,8,12/4/2024,0.3691,yes,yes,cherry,
+VB-1-27,male,astyanax,VB,lab_reared_south,no,lab-reared,9/17/2024,yes,8,12/4/2024,0.3818,yes,yes,cherry,
+VB-UNK-4,male,astyanax,VB,lab_reared_south,no,lab-reared,9/14/2024,yes,4,12/19/2024,0.3967,yes,yes,cherry,
+VB-1-11,female,astyanax,VB,lab_reared_south,no,lab-reared,9/14/2024,yes,4,12/9/2024,0.3989,yes,yes,cherry,
+VB-1-10,female,astyanax,VB,lab_reared_south,no,lab-reared,9/19/2024,yes,8,12/4/2024,0.4537,yes,yes,cherry,
+VB-1-22,female,astyanax,VB,lab_reared_south,no,lab-reared,9/19/2024,yes,8,12/4/2024,0.4653,yes,yes,cherry,
+VB-1-17,female,astyanax,VB,lab_reared_south,no,lab-reared,9/12/2024,yes,8,12/6/2024,0.4886,yes,yes,cherry,
+VB-UNK-2,unknown,pupa,VB,lab_reared_south,no,lab-reared,9/25/2024,no,1,NA,NA,NA,NA,cherry,
+VB-3-3,unknown,pupa,VB,lab_reared_south,no,lab-reared,9/25/2024,no,1,NA,NA,NA,NA,cherry,
+VB-UNK-3,unknown,pupa,VB,lab_reared_south,no,lab-reared,9/30/2024,no,1,NA,NA,NA,NA,cherry,
+VB-1-12,male,astyanax,VB,lab_reared_south,no,lab-reared,9/17/2024,yes,9,11/19/2024,0.4146,yes,yes,aspen + cherry,
+VB-1-42,male,astyanax,VB,lab_reared_south,no,lab-reared,9/17/2024,yes,8,12/4/2024,0.1079,yes,yes,NA,
+WMNF-1-4,male,arthemis,WMNF,lab_reared_hybrid,no,lab-reared,8/8/2024,yes,4,12/19/2024,0.1859,yes,yes,cherry,
+BL-M-6,male,arthemis,BL,wild_caught_north,yes,7/29/2024,8/6/2024,yes,2,11/14/2024,0.2172,yes,yes,NA,
+BL-M-11,male,arthemis,BL,wild_caught_north,yes,7/31/2024,8/6/2024,no,3,10/10/2024,0.1362,yes,yes,NA,less than 400ul used in colorimetric assay
+BL-M-2,male,arthemis,BL,wild_caught_north,yes,7/31/2024,8/6/2024,yes,2,11/7/2024,0.1846,yes,yes,NA,less than 400ul used in colorimetric assay
+BL-M-10,male,arthemis,BL,wild_caught_north,yes,8/2/2024,8/6/2024,no,3,10/10/2024,0.0971,yes,yes,NA,less than 400ul used in colorimetric assay
+BL-M-9,male,arthemis,BL,wild_caught_north,yes,8/2/2024,8/6/2024,no,3,10/7/2024,0.1107,yes,yes,NA,less than 400ul used in colorimetric assay
+BL-1,female,arthemis,BL,wild_caught_north,yes,8/2/2024,8/10/2024,no,3,10/23/2024,0.1551,yes,yes,NA,less than 400ul used in colorimetric assay
+BL-M-7,male,arthemis,BL,wild_caught_north,yes,8/2/2024,8/6/2024,yes,2,11/14/2024,0.1557,yes,yes,NA,
+BL-M-4,male,arthemis,BL,wild_caught_north,yes,8/2/2024,8/6/2024,yes,2,11/13/2024,0.1826,yes,yes,NA,
+BL-M-1,male,arthemis,BL,wild_caught_north,yes,8/2/2024,8/6/2024,yes,2,11/7/2024,0.1917,yes,yes,NA,less than 400ul used in colorimetric assay
+BL-M-3,male,arthemis,BL,wild_caught_north,yes,8/2/2024,8/6/2024,yes,2,11/7/2024,0.206,yes,yes,NA,less than 400ul used in colorimetric assay
+BL-M-8,male,arthemis,BL,wild_caught_north,yes,8/2/2024,8/6/2024,yes,2,11/13/2024,0.2231,yes,yes,NA,
+BL-2,female,arthemis,BL,wild_caught_north,yes,8/2/2024,8/20/2024,no,10,10/28/2024,0.265,yes,yes,NA,less than 400ul used in colorimetric assay
+BL-M-5,male,arthemis,BL,wild_caught_north,yes,8/4/2024,8/6/2024,yes,2,11/13/2024,0.1617,yes,yes,NA,
+BL-4,female,arthemis,BL,wild_caught_north,yes,8/4/2024,8/15/2024,no,10,10/28/2024,0.199,yes,yes,NA,less than 400ul used in colorimetric assay
+BL-3,female,arthemis,BL,wild_caught_north,yes,8/4/2024,unknown,unknown,10,11/6/2024,0.2332,yes,yes,NA,less than 400ul used in colorimetric assay
+Vt.FM#7,female,arthemis,GMNF,wild_caught_hybrid,yes,7/7/2023,unknown,no,3,10/7/2024,0.1525,yes,yes,NA,less than 400ul used in colorimetric assay
+GMNF-16,female,astyanax,GMNF,wild_caught_hybrid,yes,7/7/2023,unknown,no,3,8/20/2024,0.188,yes,yes,NA,less than 400ul used in colorimetric assay
+Vt.FM#3,female,astyanax,GMNF,wild_caught_hybrid,yes,7/7/2023,unknown,unknown,3,10/10/2024,0.1957,yes,yes,NA,less than 400ul used in colorimetric assay
+Vt.FM#4,female,arthemis,GMNF,wild_caught_hybrid,yes,7/7/2023,unknown,unknown,3,10/10/2024,0.1969,yes,yes,NA,less than 400ul used in colorimetric assay
+Vt.FM#6,female,arthemis,GMNF,wild_caught_hybrid,yes,7/7/2023,unknown,unknown,3,10/10/2024,0.2221,yes,yes,NA,less than 400ul used in colorimetric assay
+GMNF-16,female,arthemis,GMNF,wild_caught_hybrid,yes,7/7/2023,unknown,unknown,3,10/7/2024,0.2499,yes,yes,NA,
+Vt.FM#1,female,arthemis,GMNF,wild_caught_hybrid,yes,7/7/2023,unknown,unknown,3,10/7/2024,0.2691,yes,yes,NA,less than 400ul used in colorimetric assay
+Vt.FM#2,female,arthemis,GMNF,wild_caught_hybrid,yes,7/7/2023,unknown,unknown,3,10/7/2024,0.3049,yes,yes,NA,less than 400ul used in colorimetric assay
+GMNF-7,female,arthemis,GMNF,wild_caught_hybrid,yes,7/1/2024,7/17/2024,no,3,10/23/2024,0.0803,yes,yes,NA,less than 400ul used in colorimetric assay
+GMNF-13,female,arthemis,GMNF,wild_caught_hybrid,yes,7/1/2024,7/17/2024,no,3,10/10/2024,0.0881,yes,yes,NA,less than 400ul used in colorimetric assay
+GMNF-8,female,arthemis,GMNF,wild_caught_hybrid,yes,7/1/2024,7/10/2024,no,10,10/28/2024,0.1076,yes,yes,NA,less than 400ul used in colorimetric assay
+GMNF-2,female,arthemis,GMNF,wild_caught_hybrid,yes,7/1/2024,7/7/2024,no,2,10/30/2024,0.1118,yes,yes,NA,less than 400ul used in colorimetric assay
+GMNF-9,female,arthemis,GMNF,wild_caught_hybrid,yes,7/1/2024,7/10/2024,no,10,10/28/2024,0.1158,yes,yes,NA,less than 400ul used in colorimetric assay
+GMNF-M-1,male,arthemis,GMNF,wild_caught_hybrid,yes,7/1/2024,7/2/2024,yes,2,11/7/2024,0.1182,yes,yes,NA,less than 400ul used in colorimetric assay
+GMNF-4,female,arthemis,GMNF,wild_caught_hybrid,yes,7/1/2024,7/7/2024,no,2,10/30/2024,0.125,yes,yes,NA,less than 400ul used in colorimetric assay
+GMNF-11,female,arthemis,GMNF,wild_caught_hybrid,yes,7/1/2024,7/17/2024,no,3,10/23/2024,0.126,yes,yes,NA,less than 400ul used in colorimetric assay
+GMNF-6,female,arthemis,GMNF,wild_caught_hybrid,yes,7/1/2024,7/7/2024,no,2,10/30/2024,0.1269,yes,yes,NA,less than 400ul used in colorimetric assay
+GMNF-5,female,arthemis,GMNF,wild_caught_hybrid,yes,7/1/2024,7/8/2024,no,2,10/30/2024,0.1357,yes,yes,NA,less than 400ul used in colorimetric assay
+GMNF-M-5,male,arthemis,GMNF,wild_caught_hybrid,yes,7/1/2024,7/2/2024,yes,2,11/14/2024,0.1401,yes,yes,NA,
+GMNF-M-4,male,arthemis,GMNF,wild_caught_hybrid,yes,7/1/2024,7/2/2024,yes,2,11/14/2024,0.1475,yes,yes,NA,
+GMNF-M-6,male,arthemis,GMNF,wild_caught_hybrid,yes,7/1/2024,7/2/2024,yes,2,11/13/2024,0.1508,yes,yes,NA,
+GMNF-M-2,male,arthemis,GMNF,wild_caught_hybrid,yes,7/1/2024,7/2/2024,yes,2,11/15/2024,0.1524,yes,yes,NA,
+GMNF-10,female,arthemis,GMNF,wild_caught_hybrid,yes,7/1/2024,7/8/2024,no,2,10/30/2024,0.1578,yes,yes,NA,less than 400ul used in colorimetric assay
+GMNF-1,female,arthemis,GMNF,wild_caught_hybrid,yes,7/1/2024,7/4/2024,no,2,10/30/2024,0.1823,yes,yes,NA,less than 400ul used in colorimetric assay
+GMNF-M-3,male,arthemis,GMNF,wild_caught_hybrid,yes,7/1/2024,7/2/2024,yes,2,11/14/2024,0.1963,yes,yes,NA,
+GMNF-12,female,arthemis,GMNF,wild_caught_hybrid,yes,7/1/2024,7/10/2024,no,10,11/6/2024,0.2616,yes,yes,NA,less than 400ul used in colorimetric assay
+GMNF-15,female,arthemis,GMNF,wild_caught_hybrid,yes,7/31/2024,8/6/2024,no,3,10/23/2024,0.1165,yes,yes,NA,less than 400ul used in colorimetric assay
+GMNF-14,female,arthemis,GMNF,wild_caught_hybrid,yes,7/31/2024,8/6/2024,no,10,11/6/2024,0.1241,yes,yes,NA,less than 400ul used in colorimetric assay
+GV-M-3,male,astyanax,GWNF-VIRGINIA,wild_caught_south,yes,5/25/2023,unknown,no,3,10/10/2024,0.178,yes,yes,NA,less than 400ul used in colorimetric assay
+GV-M-1,male,astyanax,GWNF-VIRGINIA,wild_caught_south,yes,5/25/2023,unknown,unknown,3,10/10/2024,0.213,yes,yes,NA,less than 400ul used in colorimetric assay
+GV-M-2,male,unknown,GWNF-VIRGINIA,wild_caught_south,yes,5/25/2023,unknown,unknown,NA,NA,NA,NA,NA,NA,less than 400ul used in colorimetric assay
+HQ-1,female,astyanax,HQ,wild_caught_south,yes,6/11/2024,6/18/2024,no,3,10/21/2024,0.2436,yes,yes,NA,less than 400ul used in colorimetric assay
+HQ-M-12,male,astyanax,HQ,wild_caught_south,yes,6/11/2024,6/14/2024,yes,2,10/30/2024,0.3758,yes,yes,NA,less than 400ul used in colorimetric assay
+HQ-2,female,astyanax,HQ,wild_caught_south,yes,6/11/2024,6/24/2024,yes,2,11/7/2024,0.5122,yes,yes,NA,
+HQ-M-10,male,astyanax,HQ,wild_caught_south,yes,6/12/2024,6/14/2024,no,3,10/23/2024,0.1648,yes,yes,NA,less than 400ul used in colorimetric assay
+HQ-M-8,male,astyanax,HQ,wild_caught_south,yes,6/12/2024,6/14/2024,no,3,10/21/2024,0.1683,yes,yes,NA,less than 400ul used in colorimetric assay
+HQ-M-9,male,astyanax,HQ,wild_caught_south,yes,6/12/2024,6/14/2024,no,3,10/21/2024,0.1695,yes,yes,NA,less than 400ul used in colorimetric assay
+HQ-M-4,male,astyanax,HQ,wild_caught_south,yes,6/12/2024,6/14/2024,no,3,10/21/2024,0.1797,yes,yes,NA,less than 400ul used in colorimetric assay
+HQ-M-11,male,astyanax,HQ,wild_caught_south,yes,6/12/2024,6/14/2024,no,3,10/10/2024,0.2057,yes,yes,NA,less than 400ul used in colorimetric assay
+HQ-M-7,male,astyanax,HQ,wild_caught_south,yes,6/12/2024,6/14/2024,no,3,10/23/2024,0.2337,yes,yes,NA,less than 400ul used in colorimetric assay
+HQ-M-3,male,astyanax,HQ,wild_caught_south,yes,6/12/2024,6/14/2024,no,3,10/21/2024,0.2516,yes,yes,NA,less than 400ul used in colorimetric assay
+HQ-M-2,male,astyanax,HQ,wild_caught_south,yes,6/12/2024,6/14/2024,no,3,10/23/2024,0.2681,yes,yes,NA,less than 400ul used in colorimetric assay
+HQ-M-6,male,astyanax,HQ,wild_caught_south,yes,6/12/2024,6/14/2024,no,3,10/10/2024,0.2764,yes,yes,NA,less than 400ul used in colorimetric assay
+HQ-M-5,male,astyanax,HQ,wild_caught_south,yes,6/12/2024,6/14/2024,no,3,10/10/2024,0.2864,yes,yes,NA,less than 400ul used in colorimetric assay
+HQ-M-1,male,astyanax,HQ,wild_caught_south,yes,6/12/2024,6/14/2024,no,3,10/23/2024,0.2925,yes,yes,NA,less than 400ul used in colorimetric assay
+HQ-M-14,male,astyanax,HQ,wild_caught_south,yes,6/12/2024,6/14/2024,yes,2,11/7/2024,0.33,yes,yes,NA,less than 400ul used in colorimetric assay
+HQ-M-15,male,astyanax,HQ,wild_caught_south,yes,6/12/2024,6/14/2024,yes,2,11/7/2024,0.3304,yes,yes,NA,less than 400ul used in colorimetric assay
+HQ-M-13,male,astyanax,HQ,wild_caught_south,yes,6/12/2024,6/14/2024,yes,2,10/30/2024,0.3509,yes,yes,NA,less than 400ul used in colorimetric assay
+HQ-M-16,male,astyanax,HQ,wild_caught_south,yes,6/12/2024,6/14/2024,yes,2,11/7/2024,0.3822,yes,yes,NA,less than 400ul used in colorimetric assay
+WMNF-M-25,male,arthemis,PCW,wild_caught_hybrid,yes,6/19/2024,6/21/2024,yes,2,11/14/2024,0.1563,yes,yes,NA,
+WMNF-M-24,male,arthemis,PCW,wild_caught_hybrid,yes,6/19/2024,6/21/2024,yes,2,11/14/2024,0.2418,yes,yes,NA,
+WMNF-M-26,male,arthemis,PCW,wild_caught_hybrid,yes,6/20/2024,6/21/2024,yes,2,11/14/2024,0.15,yes,yes,NA,
+QB-M-3-2,male,arthemis,Quabbin,wild_caught_hybrid,yes,6/29/2023,unknown,no,3,10/10/2024,0.1249,yes,NA,NA,less than 400ul used in colorimetric assay
+QB-M-2,male,hybrid,Quabbin,wild_caught_hybrid,yes,6/29/2023,unknown,unknown,3,8/20/2024,0.158,yes,yes,NA,less than 400ul used in colorimetric assay
+QB-M-3,male,arthemis,Quabbin,wild_caught_hybrid,yes,6/29/2023,7/7/2023,no,3,8/20/2024,0.2075,yes,yes,NA,less than 400ul used in colorimetric assay
+QB-1,female,astyanax,Quabbin,wild_caught_hybrid,yes,6/29/2023,unknown,no,3,8/20/2024,0.2267,yes,yes,NA,less than 400ul used in colorimetric assay
+QB-M-1,male,arthemis,Quabbin,wild_caught_hybrid,yes,6/29/2023,unknown,no,3,8/20/2024,0.24,yes,yes,NA,less than 400ul used in colorimetric assay
+SB-M-3,male,arthemis,SB,wild_caught_north,yes,8/2/2024,8/6/2024,no,3,10/23/2024,0.0543,yes,yes,NA,less than 400ul used in colorimetric assay
+SB-M-4,male,arthemis,SB,wild_caught_north,yes,8/2/2024,8/6/2024,no,3,10/10/2024,0.0894,yes,yes,NA,less than 400ul used in colorimetric assay
+SB-M-1,male,arthemis,SB,wild_caught_north,yes,8/2/2024,8/6/2024,yes,2,11/13/2024,0.0986,yes,yes,NA,
+SB-M-2,male,arthemis,SB,wild_caught_north,yes,8/2/2024,8/6/2024,yes,2,11/13/2024,0.278,yes,yes,NA,
+SC-1,female,astyanax,SC,wild_caught_south,yes,8/18/2024,8/28/2024,yes,2,11/13/2024,0.308,yes,yes,NA,
+TRE-F-3,female,astyanax,TRE,wild_caught_south,yes,6/8/2024,6/14/2024,no,3,10/10/2024,0.0675,yes,yes,NA,less than 400ul used in colorimetric assay
+TRE-F-2,female,astyanax,TRE,wild_caught_south,yes,6/8/2024,6/14/2024,no,3,10/23/2024,0.0782,yes,yes,NA,less than 400ul used in colorimetric assay
+TRE-1,female,astyanax,TRE,wild_caught_south,yes,6/9/2024,6/21/2024,no,3,10/23/2024,0.3003,yes,yes,NA,less than 400ul used in colorimetric assay
+VB-2,female,astyanax,VB,wild_caught_south,yes,8/13/2024,8/16/2024,no,10,11/6/2024,0.2748,yes,yes,NA,less than 400ul used in colorimetric assay
+VB-3,female,astyanax,VB,wild_caught_south,yes,8/14/2024,8/23/2024,unknown,10,11/1/2024,0.1317,yes,yes,NA,less than 400ul used in colorimetric assay
+VB-1,female,astyanax,VB,wild_caught_south,yes,8/14/2024,8/23/2023,unknown,10,11/1/2024,0.1551,yes,yes,NA,less than 400ul used in colorimetric assay
+VB-4,female,astyanax,VB,wild_caught_south,yes,8/14/2024,8/28/2024,yes,2,11/7/2024,0.3493,yes,yes,NA,
+VB-5,female,astyanax,VB,wild_caught_south,yes,8/14/2024,8/28/2024,yes,2,11/7/2024,0.3915,yes,yes,NA,
+VB-M-1,male,astyanax,VB,wild_caught_south,yes,8/14/2024,8/16/2024,yes,10,12/9/2024,0.4962,yes,yes,NA,
+WMNF-M-3,male,arthemis,WMNF,wild_caught_hybrid,yes,6/19/2024,6/21/2024,yes,2,11/6/2024,0.1763,yes,yes,NA,less than 400ul used in colorimetric assay
+WMNF-M-2,male,arthemis,WMNF,wild_caught_hybrid,yes,6/19/2024,6/21/2024,yes,2,10/30/2024,0.177,yes,yes,NA,less than 400ul used in colorimetric assay
+WMNF-M-1,male,arthemis,WMNF,wild_caught_hybrid,yes,6/19/2024,6/21/2024,no,2,10/30/2024,0.1832,yes,yes,NA,less than 400ul used in colorimetric assay
+WMNF-M-14,male,arthemis,WMNF,wild_caught_hybrid,yes,6/19/2024,6/21/2024,yes,2,11/15/2024,0.1899,yes,yes,NA,
+WMNF-M-30,male,arthemis,WMNF,wild_caught_hybrid,yes,6/19/2024,6/21/2024,yes,2,11/15/2024,0.1932,yes,yes,NA,
+WMNF-M-31,male,arthemis,WMNF,wild_caught_hybrid,yes,6/19/2024,6/21/2024,yes,2,11/14/2024,0.2038,yes,yes,NA,
+WMNF-M-29,male,arthemis,WMNF,wild_caught_hybrid,yes,6/19/2024,6/21/2024,yes,2,11/14/2024,0.2075,yes,yes,NA,
+WMNF-M-17,male,hybrid,WMNF,wild_caught_hybrid,yes,6/19/2024,6/21/2024,yes,2,11/15/2024,0.2116,yes,yes,NA,
+WMNF-M-12,male,arthemis,WMNF,wild_caught_hybrid,yes,6/19/2024,6/21/2024,yes,2,10/30/2024,0.2147,yes,yes,NA,less than 400ul used in colorimetric assay
+WMNF-M-20,male,arthemis,WMNF,wild_caught_hybrid,yes,6/20/2024,6/21/2024,yes,2,11/15/2024,0.1372,yes,yes,NA,
+WMNF-M-22,male,arthemis,WMNF,wild_caught_hybrid,yes,6/20/2024,6/21/2024,yes,2,11/13/2024,0.1623,yes,yes,NA,
+WMNF-M-4,male,arthemis,WMNF,wild_caught_hybrid,yes,6/20/2024,6/21/2024,yes,2,11/6/2024,0.1667,yes,yes,NA,less than 400ul used in colorimetric assay
+WMNF-M-7,male,arthemis,WMNF,wild_caught_hybrid,yes,6/20/2024,6/21/2024,yes,2,11/15/2024,0.1758,yes,yes,NA,
+WMNF-M-16,male,hybrid,WMNF,wild_caught_hybrid,yes,6/20/2024,6/21/2024,yes,2,11/14/2024,0.1785,yes,yes,NA,less than 400ul used in colorimetric assay
+WMNF-M-6,male,arthemis,WMNF,wild_caught_hybrid,yes,6/20/2024,6/21/2024,yes,2,11/13/2024,0.1818,yes,yes,NA,
+WMNF-M-8,male,arthemis,WMNF,wild_caught_hybrid,yes,6/20/2024,6/21/2024,yes,2,11/14/2024,0.1857,yes,yes,NA,
+WMNF-M-5,male,arthemis,WMNF,wild_caught_hybrid,yes,6/20/2024,6/21/2024,yes,2,11/7/2024,0.1879,yes,yes,NA,less than 400ul used in colorimetric assay
+WMNF-M-23,male,arthemis,WMNF,wild_caught_hybrid,yes,6/20/2024,6/21/2024,yes,2,11/15/2024,0.1882,yes,yes,NA,
+WMNF-M-33,male,arthemis,WMNF,wild_caught_hybrid,yes,6/20/2024,6/21/2024,yes,2,11/13/2024,0.1884,yes,yes,NA,
+WMNF-M-19,male,arthemis,WMNF,wild_caught_hybrid,yes,6/20/2024,6/21/2024,yes,2,11/15/2024,0.1939,yes,yes,NA,
+WMNF-M-32,male,arthemis,WMNF,wild_caught_hybrid,yes,6/20/2024,6/21/2024,yes,2,11/13/2024,0.1948,yes,yes,NA,
+WMNF-M-27,male,arthemis,WMNF,wild_caught_hybrid,yes,6/20/2024,6/21/2024,yes,2,11/14/2024,0.198,yes,yes,NA,
+WMNF-M-13,male,arthemis,WMNF,wild_caught_hybrid,yes,6/20/2024,6/21/2024,yes,2,11/15/2024,0.2007,yes,yes,NA,
+WMNF-M-9,male,arthemis,WMNF,wild_caught_hybrid,yes,6/20/2024,6/21/2024,yes,2,11/14/2024,0.2028,yes,yes,NA,
+WMNF-M-21,male,arthemis,WMNF,wild_caught_hybrid,yes,6/20/2024,6/21/2024,yes,2,11/13/2024,0.2092,yes,yes,NA,
+WMNF-M-18,male,arthemis,WMNF,wild_caught_hybrid,yes,6/20/2024,6/21/2024,yes,2,11/15/2024,0.2221,yes,yes,NA,less than 400ul used in colorimetric assay
+WMNF-M-10,male,arthemis,WMNF,wild_caught_hybrid,yes,6/20/2024,6/21/2024,yes,2,11/13/2024,0.2226,yes,yes,NA,
+WMNF-M-11,male,arthemis,WMNF,wild_caught_hybrid,yes,6/20/2024,6/21/2024,yes,2,11/15/2024,0.2386,yes,yes,NA,
+WMNF-M-28,male,arthemis,WMNF,wild_caught_hybrid,yes,6/20/2024,6/21/2024,yes,2,11/14/2024,0.2408,yes,yes,NA,
+WMNF-M-34,male,arthemis,WMNF,wild_caught_hybrid,yes,6/20/2024,6/21/2024,yes,2,11/13/2024,0.2412,yes,yes,NA,
+WMNF-M-35,male,arthemis,WMNF,wild_caught_hybrid,yes,6/20/2024,6/21/2024,yes,2,11/14/2024,0.2444,yes,yes,NA,
+WMNF-M-15,male,arthemis,WMNF,wild_caught_hybrid,yes,6/20/2024,6/21/2024,yes,2,11/15/2024,0.1844,yes,yes,NA,
+WMNF-1,female,arthemis,WMNF,wild_caught_hybrid,yes,6/25/2024,7/4/2024,yes,2,11/13/2024,0.129,yes,yes,NA,
+WMNF-M-38,male,arthemis,WMNF,wild_caught_hybrid,yes,6/25/2024,6/26/2024,yes,10,12/6/2024,0.143,yes,yes,NA,
+WMNF-M-37,male,arthemis,WMNF,wild_caught_hybrid,yes,6/25/2024,6/26/2024,yes,10,12/6/2024,0.1477,yes,yes,NA,
+WMNF-M-42,male,arthemis,WMNF,wild_caught_hybrid,yes,6/25/2024,6/26/2024,yes,10,12/6/2024,0.152,yes,yes,NA,
+WMNF-M-36,male,arthemis,WMNF,wild_caught_hybrid,yes,6/25/2024,6/26/2024,yes,10,12/6/2024,0.1556,yes,yes,NA,
+WMNF-M-41,male,arthemis,WMNF,wild_caught_hybrid,yes,6/25/2024,6/26/2024,no,10,11/1/2024,0.159,yes,yes,NA,less than 400ul used in colorimetric assay
+WMNF-M-43,male,arthemis,WMNF,wild_caught_hybrid,yes,6/25/2024,6/26/2024,no,10,10/28/2024,0.1725,yes,yes,NA,less than 400ul used in colorimetric assay
+WMNF-M-39,male,arthemis,WMNF,wild_caught_hybrid,yes,6/25/2024,6/26/2024,yes,10,12/6/2024,0.1774,yes,yes,NA,
+WMNF-M-40,male,arthemis,WMNF,wild_caught_hybrid,yes,6/25/2024,6/26/2024,yes,10,12/6/2024,0.1886,yes,yes,NA,
+H10,,,,heliconius,,,,,,,,,,,
+H12,,,,heliconius,,,,,,,,,,,
+H13,,,,heliconius,,,,,,,,,,,
+H14,,,,heliconius,,,,,,,,,,,
+H15,,,,heliconius,,,,,,,,,,,
+H2,,,,heliconius,,,,,,,,,,,
+H3,,,,heliconius,,,,,,,,,,,
+H4,,,,heliconius,,,,,,,,,,,
+H5,,,,heliconius,,,,,,,,,,,
+H6,,,,heliconius,,,,,,,,,,,
+H7,,,,heliconius,,,,,,,,,,,
+H8,,,,heliconius,,,,,,,,,,,
+H9,,,,heliconius,,,,,,,,,,,
