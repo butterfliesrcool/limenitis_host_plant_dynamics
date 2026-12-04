@@ -5,26 +5,165 @@ date: "2026-12-04"
 output: html_document
 ---
 
-```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE)
+```{r load packages}
+library(ggplot2)
+library(stringr)
+library(lme4)
+library(DHARMa)
+library(emmeans)
+library(patchwork)
+library(performance)
+library(car)
+library(ggpubr)
+library(egg)
+library(glmmTMB)
+library(sjPlot)
+library(sjmisc)
+library(dplyr)
 ```
 
-## R Markdown
+```{r load data }
 
-This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+# pull data from github 
+cyanide_assay_data <- curl("https://raw.githubusercontent.com/butterfliesrcool/limenitis_host_plant_dynamics/refs/heads/main/input_csv_files/2024_cyanide_assay_data.csv")
+cyanide_assay_data <- read.csv(cyanide_assay_data, header = TRUE, sep = ",")
+head(cyanide_assay_data)
 
-When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
-
-```{r cars}
-summary(cars)
+phenol_assay_data <- curl("https://raw.githubusercontent.com/butterfliesrcool/limenitis_host_plant_dynamics/refs/heads/main/input_csv_files/2024_phenol_assay_data.csv")
+phenol_assay_data <- read.csv(phenol_assay_data, header = TRUE, sep = ",")
+head(phenol_assay_data)
 ```
 
-## Including Plots
+```{r extract and clean cyanide plant data}
 
-You can also embed plots, for example:
+## extract plant data from cyanide df 
+CN_plant_data <- subset(cyanide_assay_data, Sample_ID %in% c("A1", "A2", "A3", "A4", "C-21", "C1", "C2-1", "C2-2", "C3", "C4"))
 
-```{r pressure, echo=FALSE}
-plot(pressure)
+# pull out relevant columns 
+CN_plant_data <- subset(CN_plant_data, select = c(Sample_ID, Colorimetric_Amount_ul, Cyanide_Extraction_Date, Cyanide_Half_Sample_Mass_mg, Calibration_Curve_ID, CN_Concentration_ug_mg)) 
+
+str(CN_plant_data)
+CN_plant_data$Sample_ID <- as.factor(CN_plant_data$Sample_ID)
+CN_plant_data$Cyanide_Extraction_Date <- as.Date(CN_plant_data$Cyanide_Extraction_Date, format="%m/%d/%Y")
+CN_plant_data$Cyanide_Half_Sample_Mass_mg <- as.numeric(CN_plant_data$Cyanide_Half_Sample_Mass_mg)
+CN_plant_data$CN_Concentration_ug_mg <- as.numeric(CN_plant_data$CN_Concentration_ug_mg)
+
+plot(CN_plant_data$Cyanide_Extraction_Date, CN_plant_data$CN_Concentration_ug_mg)
+
+#remove data from after Dec 2024 
+CN_plant_data1 <- subset(CN_plant_data, Cyanide_Extraction_Date <= as.Date("2024-12-01"))
+
+CN_plant_data1[c('Plant_Species', 'Sample_Number')] <- str_split_fixed(CN_plant_data1$Sample_ID, '', 2)
+CN_plant_data1$Plant_Species <- as.factor(CN_plant_data1$Plant_Species)
+CN_plant_data1$Sample_Number <- as.factor(CN_plant_data1$Sample_Number)
+
+str(CN_plant_data1)
+
+## calculate means 
+aggregate(x=CN_plant_data1$CN_Concentration_ug_mg, by= list(CN_plant_data1$Plant_Species), FUN=mean)
+
+## boxplot of cyanide concentrations across plant species 
+ggplot(CN_plant_data1, aes(x=Plant_Species, y=CN_Concentration_ug_mg)) +
+  geom_boxplot() +
+  geom_jitter(width = 0.2) +
+  labs(x = "Plant Species", y = "Cyanide Concentration (ug/mg)") +
+  annotate("text", x = 2, y = 1, label = "mean=2.51 ug/mg", 
+           color = "red", size = 5, fontface = "bold") + 
+  annotate("text", x = 1, y = 1, label = "mean=0.41 ug/mg", 
+           color = "red", size = 5, fontface = "bold") + 
+  theme_minimal() +
+  theme(text = element_text(size = 12))
+
+
 ```
 
-Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
+```{r extract and clean phenol plant data}
+
+## extract plant data 
+phenol_plant_data <- subset(phenol_assay_data, Sample_ID %in% c("A10", "A17", "A18", "A19", "A6", "A7", "A8", "A9", "C11", "C12", "C13", "C17", "C18", "C19", "C20", "C5", "C6", "C7"))
+
+str(phenol_plant_data)
+
+# pull out relevant columns 
+phenol_plant_data <- subset(phenol_plant_data, select = c(Sample_ID, Phenol_Extraction_Date, Phenol_Half_Sample_Mass_mg, Calibration_Curve_ID, Phenol_Concentration_ug_mg, Sample_Amount_Microplate_Reader_ul)) 
+
+str(phenol_plant_data)
+
+phenol_plant_data$Sample_ID <- as.factor(phenol_plant_data$Sample_ID)
+phenol_plant_data$Phenol_Extraction_Date <- as.Date(phenol_plant_data$Phenol_Extraction_Date, format="%m/%d/%Y")
+phenol_plant_data$Phenol_Half_Sample_Mass_mg <- as.numeric(phenol_plant_data$Phenol_Half_Sample_Mass_mg)
+phenol_plant_data$Phenol_Concentration_ug_mg <- as.numeric(phenol_plant_data$Phenol_Concentration_ug_mg)
+
+phenol_plant_data <- na.omit(phenol_plant_data)
+plot(phenol_plant_data$Phenol_Extraction_Date, phenol_plant_data$Phenol_Concentration_ug_mg)
+
+phenol_plant_data[c('Plant_Species', 'Sample_Number')] <- str_split_fixed(phenol_plant_data$Sample_ID, '', 2)
+phenol_plant_data$Plant_Species <- as.factor(phenol_plant_data$Plant_Species)
+phenol_plant_data$Sample_Number <- as.factor(phenol_plant_data$Sample_Number)
+
+str(phenol_plant_data)
+
+## calculate means 
+aggregate(x=phenol_plant_data$Phenol_Concentration_ug_mg, by= list(phenol_plant_data$Plant_Species), FUN=mean)
+
+ggplot(phenol_plant_data, aes(x=Plant_Species, y=Phenol_Concentration_ug_mg)) +
+  geom_boxplot() +
+  geom_jitter(width = 0.2) +
+  labs(x = "Plant Species", y = "Phenol Concentration (ug/mg)") +
+  annotate("text", x = 2, y = 58, label = "mean=29.59 ug/mg", 
+           color = "red", size = 5, fontface = "bold") + 
+  annotate("text", x = 1, y = 58, label = "mean=70.52 ug/mg", 
+           color = "red", size = 5, fontface = "bold") + 
+  theme_minimal() +
+  theme(text = element_text(size = 12))
+
+
+```
+
+```{r figures}
+
+CN_plant_plot <- ggplot(CN_plant_data1, aes(x=Plant_Species, y=CN_Concentration_ug_mg, fill=Plant_Species)) +
+    geom_boxplot(position = position_dodge(width = 1)) +
+    geom_point(position = position_jitterdodge(jitter.width = 0.4, dodge.width = 1), aes(fill = Plant_Species),
+             pch = 21, 
+             size = 3) +
+    scale_fill_manual(values=c("#154360", "#FF5733"),
+                    labels = c("A" = "Quaking Aspen", "C" = "Black Cherry")) +
+    labs(x = "Host Plant", y = "CN Concentration (ug/mg)", fill = "Host Plant Species") +
+    theme_classic(base_size = 20) +
+    theme(legend.position = "none")
+
+Phenol_plant_plot <- ggplot(phenol_plant_data, aes(x=Plant_Species, y=Phenol_Concentration_ug_mg, fill=Plant_Species)) +
+    geom_boxplot(position = position_dodge(width = 1)) +
+    geom_point(position = position_jitterdodge(jitter.width = 0.4, dodge.width = 1), aes(fill = Plant_Species),
+             pch = 21, 
+             size = 3) +
+    scale_fill_manual(values=c("#154360", "#FF5733"),
+                    labels = c("A" = "Quaking Aspen", "C" = "Black Cherry")) +
+    labs(x = "Host Plant", y = "Total Phenolics Concentration (ug/mg)", fill = "Host Plant Species") +
+    theme_classic(base_size = 20) +
+    theme(legend.position = "none")
+
+design_plant <- 
+"AB"
+
+plant_fig <- wrap_plots(
+  A = CN_plant_plot, 
+  B = Phenol_plant_plot, 
+  design = design_plant)
+
+plant_fig <- ggsave(plant_fig, file = "/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/figures/R_output/plant_chemistry_figure.pdf", width=10, height=10, units=c("in"), useDingbats=FALSE)
+```
+
+```{r statistics}
+
+hist(phenol_plant_data$Phenol_Concentration_ug_mg)
+hist(CN_plant_data1$CN_Concentration_ug_mg)
+
+## non parametric mann whitney u test 
+wilcox.test(Phenol_Concentration_ug_mg ~ Plant_Species, data = phenol_plant_data)
+wilcox.test(CN_Concentration_ug_mg ~ Plant_Species, data = CN_plant_data1)
+```
+
+
+
