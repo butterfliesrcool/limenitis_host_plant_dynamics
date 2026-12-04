@@ -5,26 +5,379 @@ date: "2026-12-03"
 output: html_document
 ---
 
-```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE)
+```{r load packages}
+library(ggplot2)
+library(stringr)
+library(lme4)
+library(DHARMa)
+library(emmeans)
+library(patchwork)
+library(performance)
+library(car)
+library(ggpubr)
+library(egg)
+library(glmmTMB)
+library(sjPlot)
+library(sjmisc)
+library(patchwork)
 ```
 
-## R Markdown
+```{r load data file and check structure}
+# pull data from github 
+dev_data <- curl("https://raw.githubusercontent.com/butterfliesrcool/limenitis_host_plant_dynamics/refs/heads/main/cleaned_data_files/limenitis_development_data_clean.csv")
+dev_data <- read.csv(dev_data, header = TRUE, sep = ",")
+head(dev_data)
 
-This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+# check data structure
+str(dev_data)
+dev_data$Caterpillar_ID <- as.factor(dev_data$Caterpillar_ID)
+dev_data$Collection_Site <- as.factor(dev_data$Collection_Site)
+dev_data$Population <- as.factor(dev_data$Population)
+dev_data$Maternal_ID <- as.factor(dev_data$Maternal_ID)
+dev_data$Host_Plant <- as.factor(dev_data$Host_Plant)
+dev_data$Adult_Phenotype <- as.factor(dev_data$Adult_Phenotype)
+dev_data$Sex <- as.factor(dev_data$Sex)
 
-When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+dev_data$Pupation_Date <- as.Date(dev_data$Pupation_Date)
+dev_data$Eclosion_Date <- as.Date(dev_data$Eclosion_Date)
+dev_data$Egg_Laying_Start <- as.Date(dev_data$Egg_Laying_Start)
+dev_data$Egg_Laying_End <- as.Date(dev_data$Egg_Laying_End)
 
-```{r cars}
-summary(cars)
+#confirm variable order
+dev_data$Population <- factor(dev_data$Population, 
+                              levels = c("South", "Hybrid", "North"),
+                              labels = c("South", "Hybrid", "North"))
+dev_data$Host_Plant <- factor(dev_data$Host_Plant, 
+                              levels = c("aspen", "cherry"),
+                              labels = c("aspen", "cherry"))
+
+
+dev_data$Sex <- factor(dev_data$Sex, levels = c("female", "male"),
+                  labels = c("female", "male"))
+
+
+str(dev_data)
 ```
 
-## Including Plots
+```{r summary statistics}
 
-You can also embed plots, for example:
+#subset data frame to calculate summary stats
+sum_stats_df <- subset(dev_data, select = c(Caterpillar_ID, Population, Host_Plant, Sex, Adult_Wingspan, Adult_Weight))
+sum_stats_df <- na.omit(sum_stats_df)
 
-```{r pressure, echo=FALSE}
-plot(pressure)
+## mean adult mass by treatment 
+
+#subset by group 
+Aspen <- subset(sum_stats_df, Host_Plant == "aspen") 
+Cherry <- subset(sum_stats_df, Host_Plant == "cherry") 
+
+#subset by population & host plant 
+North_Aspen <- subset(Aspen, Population == "North") 
+Hybrid_Aspen <- subset(Aspen, Population == "Hybrid") 
+South_Aspen <- subset(Aspen, Population == "South")
+
+North_Cherry <- subset(Cherry, Population == "North") 
+Hybrid_Cherry <- subset(Cherry, Population == "Hybrid") 
+South_Cherry <- subset(Cherry, Population == "South")
+
+#calculate mean & standard error
+
+# NORTH 
+mean(North_Aspen$Adult_Weight) 
+mass_NoA <- North_Aspen$Adult_Weight
+#standard error 
+print(sd(mass_NoA)/sqrt(length((mass_NoA)))) 
+
+mean(North_Cherry$Adult_Weight) 
+mass_NoC <- North_Cherry$Adult_Weight
+#standard error 
+print(sd(mass_NoC)/sqrt(length((mass_NoC)))) 
+
+# SOUTH
+mean(South_Aspen$Adult_Weight) 
+mass_SoA <- South_Aspen$Adult_Weight
+#standard error 
+print(sd(mass_SoA)/sqrt(length((mass_SoA)))) 
+
+mean(South_Cherry$Adult_Weight) 
+mass_SoC <- South_Cherry$Adult_Weight
+#standard error 
+print(sd(mass_SoC)/sqrt(length((mass_SoC)))) 
+
+# HYBRID
+mean(Hybrid_Aspen$Adult_Weight) 
+mass_HyA <- Hybrid_Aspen$Adult_Weight
+#standard error 
+print(sd(mass_HyA)/sqrt(length((mass_HyA)))) 
+
+mean(Hybrid_Cherry$Adult_Weight) 
+mass_HyC <- Hybrid_Cherry$Adult_Weight
+#standard error 
+print(sd(mass_HyC)/sqrt(length((mass_HyC)))) 
+
 ```
 
-Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
+```{r remove hybrids for final analysis}
+# remove hybrids prior to data analysis (sample size is too small)
+dev_data1 <- subset(dev_data, Population != "Hybrid")
+dev_data1$Population <- droplevels(dev_data1$Population)
+dev_data1$Maternal_ID <- droplevels(dev_data1$Maternal_ID)
+dev_data1$Collection_Site <- droplevels(dev_data1$Collection_Site)
+dev_data1$Caterpillar_ID <- droplevels(dev_data1$Caterpillar_ID)
+
+# include only individuals that successfully eclosed
+dev_data2 <- subset(dev_data1, Eclosion_Status == "1")
+
+
+str(dev_data2)
+
+```
+
+```{r body size PCA}
+
+hist(dev_data2$Adult_Weight) ## normal distribution
+plot(dev_data2$Adult_Weight, dev_data2$Adult_Wingspan)
+summary(lm(dev_data2$Adult_Weight ~ dev_data2$Adult_Wingspan)) ## mass and wingspan are correlated
+
+size_df <- subset(dev_data2, select = c(Caterpillar_ID, Adult_Weight, Adult_Wingspan))
+size_df <- na.omit(size_df)
+length(size_df$Caterpillar_ID)
+
+# log-transform 
+size_df$adult_mass_log <- log(size_df$Adult_Weight)
+size_df$adult_wingspan_log <- log(size_df$Adult_Wingspan)
+cor(size_df$adult_wingspan_log, size_df$adult_mass_log) 
+plot(size_df$adult_mass_log, size_df$adult_wingspan_log)
+
+# PCA 
+size_pca <- prcomp(size_df[, c("Adult_Wingspan", "Adult_Weight")],
+                   center = TRUE, scale. = TRUE)
+summary(size_pca)
+
+# extract PC1 as adult size
+size_pca$x[,1] <- - size_pca$x[,1]
+size_pca$rotation[,1] <- -size_pca$rotation[,1]
+
+size_df$Adult_Size <- size_pca$x[,1]
+size_df2 <- subset(size_df, select = c(Caterpillar_ID, Adult_Size))
+
+# merge adult size with dev_data
+dev_data3 <- merge(dev_data2, size_df2, by = "Caterpillar_ID", all.x = TRUE)
+
+str(dev_data3)
+hist(dev_data3$Adult_Size)
+plot(dev_data3$Population, dev_data3$Adult_Size)
+
+
+# fit models to get best fit line 
+model1 <- lm(Adult_Wingspan ~ Adult_Weight, data = dev_data3)
+model2 <- lm(adult_wingspan_log ~ adult_mass_log, data = size_df)
+
+# correlation supplemental figure 
+par(mfrow = c(1, 2))
+
+plot(dev_data3$Adult_Weight, dev_data3$Adult_Wingspan) 
+abline(model1, col = "red", lwd = 2)
+
+
+plot(size_df$adult_mass_log, size_df$adult_wingspan_log)
+abline(model2, col = "red", lwd = 2)
+
+```
+
+```{r save body size df}
+
+str(dev_data3)
+
+# save csv file with Adult_Size variable to github
+write.csv(dev_data3,file='/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/cleaned_data_files/limenitis_dev_size_data.csv', row.names=FALSE)
+```
+
+```{r model selection}
+str(dev_data3)
+
+#remove NA values in Size column 
+dev_data3 <- subset(dev_data3, !is.na(Sex))
+
+mod_1 <- glmmTMB(Adult_Size ~ Host_Plant*Sex*Days_to_Pupation*Population + (1|Maternal_ID),
+                  family = gaussian(link = "identity"),
+                  data = dev_data3)
+summary(mod_1)
+Anova(mod_1)
+
+mod_2 <- glmmTMB(Adult_Size ~ Host_Plant*Sex*Population + Days_to_Pupation*Population + (1|Maternal_ID),
+                  family = gaussian(link = "identity"),
+                  data = dev_data3)
+summary(mod_2)
+Anova(mod_2)
+
+
+mod_3 <- glmmTMB(Adult_Size ~ Host_Plant*Sex + Host_Plant*Population + Days_to_Pupation*Population + (1|Maternal_ID),
+                  family = gaussian(link = "identity"),
+                  data = dev_data3)
+summary(mod_3)
+Anova(mod_3)
+
+mod_4 <- glmmTMB(Adult_Size ~  Host_Plant*Population + Days_to_Pupation*Population + (1|Maternal_ID),
+                  family = gaussian(link = "identity"),
+                  data = dev_data3)
+summary(mod_4)
+Anova(mod_4)
+
+mod_5 <- glmmTMB(Adult_Size ~  Host_Plant + Days_to_Pupation*Population + (1|Maternal_ID),
+                  family = gaussian(link = "identity"),
+                  data = dev_data3)
+summary(mod_5)
+Anova(mod_5)
+
+#repeat all models without maternal ID random effect 
+mod_6 <- glmmTMB(Adult_Size ~ Host_Plant*Sex*Days_to_Pupation*Population,
+                  family = gaussian(link = "identity"),
+                  data = dev_data3)
+summary(mod_6)
+Anova(mod_6)
+
+mod_7 <- glmmTMB(Adult_Size ~ Host_Plant*Sex*Population + Days_to_Pupation*Population,
+                  family = gaussian(link = "identity"),
+                  data = dev_data3)
+summary(mod_7)
+Anova(mod_7)
+
+
+mod_8 <- glmmTMB(Adult_Size ~ Host_Plant*Sex + Host_Plant*Population + Days_to_Pupation*Population,
+                  family = gaussian(link = "identity"),
+                  data = dev_data3)
+summary(mod_8)
+Anova(mod_8)
+
+mod_9 <- glmmTMB(Adult_Size ~  Host_Plant*Population + Days_to_Pupation*Population,
+                  family = gaussian(link = "identity"),
+                  data = dev_data3)
+summary(mod_9)
+Anova(mod_9)
+
+mod_10 <- glmmTMB(Adult_Size ~  Host_Plant + Days_to_Pupation*Population,
+                  family = gaussian(link = "identity"),
+                  data = dev_data3)
+summary(mod_10)
+Anova(mod_10)
+
+anova(mod_1, mod_2, mod_3, mod_4, mod_5, mod_6, mod_7, mod_8, mod_9, mod_10)
+
+## write output into a CSV file 
+
+adult_size_mod_8_output <- as.data.frame(Anova(mod_8))
+write.csv(adult_size_mod_8_output,file='/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/model_outputs/adult_size_mod_8_output.csv', row.names=FALSE)
+
+size_model_anova <- as.data.frame(anova(mod_1, mod_2, mod_3, mod_4, mod_5, mod_6, mod_7, mod_8, mod_9, mod_10))
+write.csv(size_model_anova,file='/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/model_outputs/size_model_anova.csv', row.names=FALSE)
+
+```
+
+```{r check model residuals}
+
+##check residuals 
+mod_8_sim <- simulateResiduals(fittedModel = mod_8, plot = T) ## no issues 
+
+testUniformity(mod_8_sim) 
+testOutliers(mod_8_sim) 
+testDispersion(mod_8_sim) 
+testZeroInflation(mod_8_sim) 
+```
+
+```{r post hoc tests}
+
+Anova(mod_8)
+size_mod_8_ph1 <- emmeans(mod_8,  pairwise ~ Population*Days_to_Pupation, adjust = "bonferroni")
+size_mod_8_ph2 <- emmeans(mod_8,  pairwise ~ Host_Plant*Sex , adjust = "bonferroni")
+size_mod_8_ph3 <- emmeans(mod_8,  pairwise ~ Host_Plant*Population, adjust = "bonferroni")
+
+##export results 
+size_mod_8_ph2_df <- as.data.frame(size_mod_8_ph2$contrasts)
+size_mod_8_ph3_df <- as.data.frame(size_mod_8_ph3$contrasts)
+
+## write output into a CSV file 
+write.csv(size_mod_8_ph2_df,file='/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/model_outputs/size_mod_8_ph2_df.csv', row.names=FALSE)
+write.csv(size_mod_8_ph3_df,file='/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/model_outputs/size_mod_8_ph3_df.csv', row.names=FALSE)
+
+
+```
+
+```{r figures}
+# four panel figure 
+
+# panel 1 
+panel1 <- ggplot(dev_data3, aes(x=Sex, y=Adult_Size, fill=Host_Plant)) +
+    geom_boxplot(position = position_dodge(width = 1)) +
+    geom_point(position = position_jitterdodge(jitter.width = 0.4, dodge.width = 1), aes(fill = Host_Plant),
+             pch = 21, 
+             size = 3) +
+    scale_fill_manual(values=c("#154360", "#FF5733"),
+                    labels = c("aspen" = "Quaking Aspen", "cherry" = "Black Cherry")) +
+    labs(x = "Sex", y = "Adult Body Size", fill = "Host Plant") +
+    facet_grid(. ~ Population) +
+    theme_classic(base_size = 20) + 
+    theme(legend.position = "none", 
+        strip.text.x = element_text(size = 25, color = "black", face = "bold"),
+        strip.background = element_rect(color="black", fill="grey", size=1.5, linetype="solid" ) )
+
+# panel 2 
+panel2 <- ggplot(dev_data3, aes(x=Population, y=Adult_Size, fill=Population)) +
+    geom_boxplot(position = position_dodge(width = 1)) +
+    geom_point(position = position_jitterdodge(jitter.width = 0.4, dodge.width = 1), aes(fill = Population),
+             pch = 21, 
+             size = 3) +
+  scale_fill_manual(values=c("darkorchid4", "darkolivegreen"),
+                    labels = c("South", "North")) + 
+    labs(x = "Population", y = "Adult Body Size") + 
+    theme_classic(base_size = 20) + 
+    theme(legend.position = "none")
+
+# panel 3 
+str(dev_data3)
+panel3 <- ggplot(dev_data3, aes(x=Days_to_Pupation, y=Adult_Size, fill=Population)) +
+    geom_point(pch = 21, size = 3, aes(fill = Population)) +
+    geom_smooth(method=lm, linewidth = 4, aes(color = Population, fill = Population)) +
+    scale_color_manual(values=c("darkorchid4", "darkolivegreen"),
+                       labels = c("South", "North")) + 
+    scale_fill_manual(values=c("darkorchid4", "darkolivegreen"),
+                      labels = c("South", "North")) + 
+    labs(x = "Pupation Time (Days)", y = "Adult Body Size") + 
+    theme_classic(base_size = 20) + 
+    theme(legend.position = "none")
+
+# panel 4
+panel4 <- ggplot(dev_data3, aes(x=Sex, y=Adult_Size, fill=Sex)) +
+    geom_boxplot(position = position_dodge(width = 1)) +
+    geom_point(position = position_jitterdodge(jitter.width = 0.4, dodge.width = 1), aes(fill = Sex),
+             pch = 21, 
+             size = 3) +
+  scale_fill_manual(values=c("grey30", "grey80"),
+                    labels = c("Female", "Male")) + 
+    labs(x = "Sex", y = "Adult Body Size") + 
+    theme_classic(base_size = 20) + 
+    theme(legend.position = "none")
+
+# combine panels into one figure 
+design_size <- 
+"AAB
+CCD"
+
+size_fig <- wrap_plots(
+  A = panel1, 
+  B = panel2, 
+  C = panel3, 
+  D = panel4,
+  design = design_size)
+
+size_fig <- ggsave(size_fig, file = "/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/figures/R_output/adult_size_figure.pdf", width=12, height=10, units=c("in"), useDingbats=FALSE)
+
+
+# sample sizes for figure legend 
+aggregate(x= dev_data3$Caterpillar_ID, by= list(dev_data3$Sex, dev_data3$Host_Plant, dev_data3$Population), FUN= length)
+aggregate(x= dev_data3$Caterpillar_ID, by= list(dev_data3$Sex), FUN= length) 
+aggregate(x= dev_data3$Caterpillar_ID, by= list(dev_data3$Population), FUN= length) 
+```
+
+
+
