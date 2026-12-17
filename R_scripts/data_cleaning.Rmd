@@ -228,7 +228,139 @@ str(dev_data2)
 
 write.csv(dev_data2,file='/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/cleaned_data_files/limenitis_development_data_clean.csv', row.names=FALSE)
 ```
+```{r load chemistry data sets from github}
+
+# load input files for chemistry analysis
+
+butterfly_metadata <- curl("https://raw.githubusercontent.com/butterfliesrcool/limenitis_host_plant_dynamics/refs/heads/main/input_csv_files/2024_frozen_butterfly_data.csv")
+butterfly_metadata <- read.csv(butterfly_metadata, header = TRUE, sep = ",")
+head(butterfly_metadata)
+
+cyanide_data <- curl("https://raw.githubusercontent.com/butterfliesrcool/limenitis_host_plant_dynamics/refs/heads/main/input_csv_files/2024_cyanide_assay_data.csv")
+cyanide_data <- read.csv(cyanide_data, header = TRUE, sep = ",")
+head(cyanide_data)
+
+phenol_data <- curl("https://raw.githubusercontent.com/butterfliesrcool/limenitis_host_plant_dynamics/refs/heads/main/input_csv_files/2024_phenol_assay_data.csv")
+phenol_data <- read.csv(phenol_data, header = TRUE, sep = ",")
+head(phenol_data)
+```
+
+```{r make master chemistry file}
+## clean data and check structure
+str(butterfly_metadata)
+str(cyanide_data)
+str(phenol_data)
+
+# pull out columns of interest for cyanide data 
+cyanide_data1 <- subset(cyanide_data, select = c(Sample_ID, Calibration_Curve_ID, CN_Concentration_ug_mg, Colorimetric_Amount_ul, Cyanide_Extraction_Date, Cyanide_Half_Sample_Mass_mg, Researcher))
+colnames(cyanide_data1) <- c("Sample_ID", "Cyanide_Calibration_Curve_ID", "CN_Concentration_ug_mg", "CN_Colorimetric_Amount_ul", "Cyanide_Extraction_Date", "Cyanide_Half_Sample_Mass_mg", "CN_Researcher")
+
+# pull out columns of interest for phenol data 
+phenol_data1 <- subset(phenol_data, select = c(Sample_ID, Calibration_Curve_ID, Phenol_Concentration_ug_mg, Sample_Amount_Microplate_Reader_ul, Phenol_Half_Sample_Mass_mg, Phenol_Extraction_Date, Researcher))
+colnames(phenol_data1) <- c("Sample_ID", "Phenol_Calibration_Curve_ID", "Phenol_Concentration_ug_mg", "Phenol_Sample_Amount_Microplate_Reader_ul", "Phenol_Half_Sample_Mass_mg", "Phenol_Extraction_Date", "Phenol_Researcher")
+
+#check data structure for both datasets 
+str(cyanide_data1)
+cyanide_data1$Sample_ID <- as.factor(cyanide_data1$Sample_ID)
+cyanide_data1$CN_Concentration_ug_mg <- as.numeric(cyanide_data1$CN_Concentration_ug_mg)
+cyanide_data1$Cyanide_Extraction_Date <- as.Date(cyanide_data1$Cyanide_Extraction_Date, format = "%m/%d/%Y")
+cyanide_data1$Cyanide_Half_Sample_Mass_mg <- as.numeric(cyanide_data1$Cyanide_Half_Sample_Mass_mg)
+cyanide_data1$CN_Researcher <- as.factor(cyanide_data1$CN_Researcher)
+str(cyanide_data1)
+
+str(phenol_data1)
+phenol_data1$Sample_ID <- as.factor(phenol_data1$Sample_ID)
+phenol_data1$Phenol_Calibration_Curve_ID <- as.integer(phenol_data1$Phenol_Calibration_Curve_ID)
+phenol_data1$Phenol_Concentration_ug_mg <- as.numeric(phenol_data1$Phenol_Concentration_ug_mg)
+phenol_data1$Phenol_Half_Sample_Mass_mg <- as.numeric(phenol_data1$Phenol_Half_Sample_Mass_mg)
+phenol_data1$Phenol_Extraction_Date <- as.Date(phenol_data1$Phenol_Extraction_Date, format = "%m/%d/%Y")
+phenol_data1$Phenol_Researcher <- as.factor(phenol_data1$Phenol_Researcher)
+str(phenol_data1)
+
+# merge both chemistry datasets by sample id 
+chem_data <- merge(cyanide_data1, phenol_data1, by = "Sample_ID", all = TRUE)
+
+# make all negative concentration values = 0
+chem_data$CN_Concentration_ug_mg[chem_data$CN_Concentration_ug_mg < 0] <- 0
+chem_data$Phenol_Concentration_ug_mg[chem_data$Phenol_Concentration_ug_mg < 0] <- 0
+
+str(chem_data)
+
+# merge with butterfly metadata
+str(butterfly_metadata)
+
+butterfly_metadata1 <- subset(butterfly_metadata, select = c(Sample_ID, Sex, Morph, Collecting_Location, Population, Wild_Caught, Date_Collected, Date_Frozen, Frozen_Alive, Full_Sample_Mass_g, Host_Plant, Cyanide_Assay_Complete, Phenol_Assay_Complete))
+
+str(butterfly_metadata1)
+butterfly_metadata1$Sample_ID <- as.factor(butterfly_metadata1$Sample_ID)
+butterfly_metadata1$Sex <- as.factor(butterfly_metadata1$Sex)
+butterfly_metadata1$Morph <- as.factor(butterfly_metadata1$Morph)
+butterfly_metadata1$Collecting_Location <- as.factor(butterfly_metadata1$Collecting_Location)
+butterfly_metadata1$Population <- as.factor(butterfly_metadata1$Population)
+butterfly_metadata1$Wild_Caught <- as.factor(butterfly_metadata1$Wild_Caught)
+butterfly_metadata1$Date_Collected <- as.Date(butterfly_metadata1$Date_Collected, format = "%m/%d/%Y")
+butterfly_metadata1$Date_Frozen <- as.Date(butterfly_metadata1$Date_Frozen, format = "%m/%d/%Y")
+butterfly_metadata1$Frozen_Alive <- as.factor(butterfly_metadata1$Frozen_Alive)
+butterfly_metadata1$Host_Plant <- as.factor(butterfly_metadata1$Host_Plant)
+butterfly_metadata1$Cyanide_Assay_Complete <- as.factor(butterfly_metadata1$Cyanide_Assay_Complete)
+butterfly_metadata1$Phenol_Assay_Complete <- as.factor(butterfly_metadata1$Phenol_Assay_Complete)
+
+str(butterfly_metadata1)
+
+# merge butterfly metadata with chemistry data 
+chem_data2 <- merge(butterfly_metadata1, chem_data, by = "Sample_ID", all = TRUE)
+
+# quick summary results
+str(chem_data2)
+aggregate(x=chem_data2$CN_Concentration_ug_mg, by= list(chem_data2$Population), FUN=mean)
 
 
+# save master chemistry data set 
+write.csv(chem_data2,file='/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/cleaned_data_files/master_chemistry_data_clean.csv', row.names=FALSE)
+```
+
+```{r reared sample chem data}
+
+# load clean limenitis data 
+lim_data <- curl("https://raw.githubusercontent.com/butterfliesrcool/limenitis_host_plant_dynamics/refs/heads/main/cleaned_data_files/limenitis_dev_size_data.csv")
+lim_data <- read.csv(lim_data, header = TRUE, sep = ",")
+
+str(lim_data)
+lim_data1 <- subset(lim_data, select = c(Caterpillar_ID, Maternal_ID, Population, Host_Plant, Pupation_Date, Eclosion_Date,  Adult_Phenotype, Sex, Adult_Wingspan, Adult_Weight, Adult_Size, Days_to_Pupation, Days_to_Eclosion, Maternal_Oviposition_Preference_Cherry))
+
+# check data structure
+lim_data1$Caterpillar_ID <- as.factor(lim_data1$Caterpillar_ID)
+lim_data1$Maternal_ID <- as.factor(lim_data1$Maternal_ID)
+lim_data1$Population <- as.factor(lim_data1$Population)
+lim_data1$Host_Plant <- as.factor(lim_data1$Host_Plant)
+lim_data1$Pupation_Date <- as.Date(lim_data1$Pupation_Date)
+lim_data1$Eclosion_Date <- as.Date(lim_data1$Eclosion_Date)
+lim_data1$Adult_Phenotype <- as.factor(lim_data1$Adult_Phenotype)
+lim_data1$Sex <- as.factor(lim_data1$Sex)
+
+str(lim_data1)
+str(chem_data)
+colnames(chem_data)[1] <- "Caterpillar_ID"
+
+# keep all rows from first data frame
+lrs_chem_data <- merge(lim_data1, chem_data, by = "Caterpillar_ID", all.x = TRUE)
+str(lrs_chem_data)
+
+# save csv file with chemistry data for lab-reared samples 
+write.csv(lrs_chem_data,file='/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/cleaned_data_files/LRS_chemistry_data_clean.csv', row.names=FALSE)
+```
+
+```{r wild caught sample chem data}
+
+wcs_chem_data <- subset(chem_data2, Wild_Caught == "yes")
+wcs_chem_data <- subset(wcs_chem_data, select = -c(Host_Plant))
+str(wcs_chem_data)
+
+# quick sample size check 
+aggregate(x=wcs_chem_data$Sample_ID, by= list(wcs_chem_data$Population, wcs_chem_data$Sex), FUN=length)
+
+# save csv file for chemistry data for wild caught samples
+write.csv(wcs_chem_data,file='/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/cleaned_data_files/WCS_chemistry_data_clean.csv', row.names=FALSE)
+```
 
 

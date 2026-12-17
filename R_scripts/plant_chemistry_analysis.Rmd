@@ -17,8 +17,6 @@ library(car)
 library(ggpubr)
 library(egg)
 library(glmmTMB)
-library(sjPlot)
-library(sjmisc)
 library(dplyr)
 ```
 
