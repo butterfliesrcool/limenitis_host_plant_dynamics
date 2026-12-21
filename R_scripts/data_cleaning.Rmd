@@ -32,6 +32,8 @@ library(survival)
 library(survminer)
 library(coxme)
 library(glmmTMB)
+library(sjPlot)
+library(sjmisc)
 ```
 
 
@@ -59,6 +61,14 @@ packageVersion("sp")
 packageVersion("adehabitatHR")
 packageVersion("maps")
 packageVersion("rgbif")
+packageVersion("tidyr")
+packageVersion("tab")
+packageVersion("survival")
+packageVersion("survminer")
+packageVersion("coxme")
+packageVersion("glmmTMB")
+packageVersion("sjPlot")
+packageVersion("sjmisc")
 
 ```
 
