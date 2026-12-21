@@ -5,26 +5,648 @@ date: "2026-12-04"
 output: html_document
 ---
 
-```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE)
+# data cleaning
+
+```{r load packages}
+library(curl)
+library(ggplot2)
+library(stringr)
+library(lme4)
+library(DHARMa)
+library(emmeans)
+library(patchwork)
+library(performance)
+library(car)
+library(ggpubr)
+library(egg)
+library(glmmTMB)
+library(sjPlot)
+library(sjmisc)
 ```
 
-## R Markdown
+```{r load data files}
 
-This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+# load chemistry data for lab-reared samples from github
+lrs_chem_data <- curl("https://raw.githubusercontent.com/butterfliesrcool/limenitis_host_plant_dynamics/refs/heads/main/cleaned_data_files/LRS_chemistry_data_clean.csv")
+lrs_chem_data <- read.csv(lrs_chem_data, header = TRUE, sep = ",")
 
-When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+str(lrs_chem_data)
+lrs_chem_data$Caterpillar_ID <- as.factor(lrs_chem_data$Caterpillar_ID)
+lrs_chem_data$Maternal_ID <- as.factor(lrs_chem_data$Maternal_ID)
+lrs_chem_data$Population <- as.factor(lrs_chem_data$Population)
+lrs_chem_data$Host_Plant <- as.factor(lrs_chem_data$Host_Plant)
+lrs_chem_data$Pupation_Date <- as.Date(lrs_chem_data$Pupation_Date)
+lrs_chem_data$Eclosion_Date <- as.Date(lrs_chem_data$Eclosion_Date)
+lrs_chem_data$Adult_Phenotype <- as.factor(lrs_chem_data$Adult_Phenotype)
+lrs_chem_data$Sex <- as.factor(lrs_chem_data$Sex)
+lrs_chem_data$Cyanide_Extraction_Date <- as.Date(lrs_chem_data$Cyanide_Extraction_Date)
+lrs_chem_data$CN_Researcher <- as.factor(lrs_chem_data$CN_Researcher)
+lrs_chem_data$Phenol_Extraction_Date <- as.Date(lrs_chem_data$Phenol_Extraction_Date)
+lrs_chem_data$Phenol_Researcher <- as.factor(lrs_chem_data$Phenol_Researcher)
 
-```{r cars}
-summary(cars)
+lrs_chem_data$Population <- factor(lrs_chem_data$Population, 
+                              levels = c("South", "North"),
+                              labels = c("South", "North"))
+
+lrs_chem_data$Host_Plant <- factor(lrs_chem_data$Host_Plant, 
+                              levels = c("aspen", "cherry"),
+                              labels = c("Aspen", "Cherry"))
+
+lrs_chem_data$Sex <- factor(lrs_chem_data$Sex, 
+                              levels = c("female", "male"),
+                              labels = c("Female", "Male"))
+
+str(lrs_chem_data)
+
 ```
 
-## Including Plots
+# cyanide analysis
 
-You can also embed plots, for example:
+```{r subset cyanide data for CN analysis}
 
-```{r pressure, echo=FALSE}
-plot(pressure)
+lrs_CN_data <- subset(lrs_chem_data, select = c(Caterpillar_ID, Maternal_ID, Population, Host_Plant, Sex, Adult_Size, Days_to_Pupation, Cyanide_Calibration_Curve_ID, CN_Concentration_ug_mg))
+
+str(lrs_CN_data)
+lrs_CN_data <- na.omit(lrs_CN_data)
 ```
 
-Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
+```{r CN summary statistics}
+
+# pull out only samples with CN conc. greater than zero 
+lrs_CN_data1 <- subset(lrs_CN_data, CN_Concentration_ug_mg > 0)
+
+min(lrs_CN_data1$CN_Concentration_ug_mg)
+max(lrs_CN_data1$CN_Concentration_ug_mg)
+mean(lrs_CN_data1$CN_Concentration_ug_mg) 
+
+print(sd(lrs_CN_data1$CN_Concentration_ug_mg)/sqrt(length((lrs_CN_data1$CN_Concentration_ug_mg)))) 
+
+# summarize by group
+aggregate(lrs_CN_data1$CN_Concentration_ug_mg, by= list(lrs_CN_data1$Population, lrs_CN_data1$Host_Plant), FUN=mean)
+
+# check distribution 
+hist(lrs_CN_data$CN_Concentration_ug_mg)
+```
+
+
+```{r CN model selection}
+
+mod_1 <- glmmTMB(CN_Concentration_ug_mg ~ Host_Plant*Population*Days_to_Pupation*Sex*Adult_Size + 
+                   Host_Plant*Maternal_ID,
+                  family = gaussian(link = "identity"),
+                  data = lrs_CN_data)
+summary(mod_1)
+Anova(mod_1)
+
+
+mod_2 <- glmmTMB(CN_Concentration_ug_mg ~ Host_Plant + Population + Days_to_Pupation + Sex + 
+                   Adult_Size + Maternal_ID,
+                  family = gaussian(link = "identity"),
+                  data = lrs_CN_data)
+summary(mod_2)
+Anova(mod_2)
+
+mod_3 <- glmmTMB(CN_Concentration_ug_mg ~ Population*Days_to_Pupation*Sex*Adult_Size + 
+                   Population*Host_Plant + Maternal_ID,
+                  family = gaussian(link = "identity"),
+                  data = lrs_CN_data)
+summary(mod_3)
+Anova(mod_3)
+
+mod_4 <- glmmTMB(CN_Concentration_ug_mg ~ Population*Days_to_Pupation*Sex*Adult_Size + Host_Plant,
+                  family = gaussian(link = "identity"),
+                  data = lrs_CN_data)
+summary(mod_4)
+Anova(mod_4)
+
+mod_5 <- glmmTMB(CN_Concentration_ug_mg ~ Population*Days_to_Pupation*Sex*Adult_Size,
+                  family = gaussian(link = "identity"),
+                  data = lrs_CN_data)
+summary(mod_5)
+Anova(mod_5)
+
+mod_6 <- glmmTMB(CN_Concentration_ug_mg ~ Population*Days_to_Pupation*Sex + Sex*Adult_Size,
+                  family = gaussian(link = "identity"),
+                  data = lrs_CN_data)
+summary(mod_6)
+Anova(mod_6)
+
+mod_7 <- glmmTMB(CN_Concentration_ug_mg ~ Population*Days_to_Pupation + Population*Sex + Sex*Adult_Size,
+                  family = gaussian(link = "identity"),
+                  data = lrs_CN_data)
+summary(mod_7)
+Anova(mod_7)
+
+mod_8 <- glmmTMB(CN_Concentration_ug_mg ~ Population*Days_to_Pupation + Population*Sex,
+                  family = gaussian(link = "identity"),
+                  data = lrs_CN_data)
+summary(mod_8)
+Anova(mod_8)
+
+
+# compare model fit 
+CN_anova <- anova(mod_1, mod_2, mod_3, mod_4, mod_5, mod_6, mod_7, mod_8)
+anova(mod_5, mod_7)
+
+# save anova output 
+CN_mod_7_output <- as.data.frame(Anova(mod_7))
+
+## write output into a CSV file 
+write.csv(CN_mod_7_output,file='/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/model_outputs/CN_mod_7_output.csv', row.names=FALSE)
+
+# write anova model comparison table into csv file 
+write.csv(CN_anova,file='/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/model_outputs/CN_anova.csv', row.names=FALSE)
+
+```
+
+```{r CN residuals check}
+
+# check residuals 
+mod_7_sim <- simulateResiduals(fittedModel = mod_7, plot = T)
+
+testUniformity(mod_7_sim) 
+testOutliers(mod_7_sim) 
+testDispersion(mod_7_sim) 
+testZeroInflation(mod_7_sim) 
+```
+
+```{r CN posthoc tests}
+
+# post hoc tests 
+mod7_ph1 <- emmeans(mod_7,  pairwise ~ Population*Sex, adjust = "bonferroni")
+
+##export results 
+CN_mod7_ph1 <- as.data.frame(mod7_ph1$contrasts)
+
+## write output into a CSV file 
+write.csv(CN_mod7_ph1,file='/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/CN_mod7_ph1.csv', row.names=FALSE)
+
+
+
+```
+
+```{r CN figures}
+
+# blank theme
+sjPlot::set_theme(
+  base = theme_classic(),
+  axis.title.size = 1.5,
+  axis.textsize = 1,
+  legend.size = 1.5,
+  legend.title.size = 1.5,
+  geom.label.size = 1, 
+)
+
+## plot model results 
+
+CN_plot_1 <- plot_model(mod_7, title = "", type = "pred", terms = c("Days_to_Pupation", "Population"), 
+           axis.title = c("Pupation Time (Days)", "CN (ug/mg)"), 
+           colors = c("darkorchid4", "darkolivegreen"),
+           dodge=0.2,
+           ci.lvl=0.95, 
+           dot.size = 2,
+           show.data = TRUE,
+           line.size = 2,
+           show.p = TRUE) 
+
+
+CN_plot_2 <- plot_model(mod_7, title = "", type = "pred", terms = c("Population", "Sex"), 
+           axis.title = c("Population", "CN (ug/mg)"),
+           colors = c("black", "gray60"), 
+           dodge=0.2,
+           ci.lvl=0.95, 
+           dot.size = 5,
+           line.size = 2,
+           show.data = FALSE,
+           show.p = TRUE,
+           legend.title = "Sex")
+
+CN_plot_3 <- plot_model(mod_7, title = "", type = "pred", terms = c("Adult_Size", "Sex"), 
+           axis.title = c("Adult Body Size", "CN (ug/mg)"),
+           colors = c("black", "gray60"),
+           dodge=0.2,
+           ci.lvl=0.95, 
+           dot.size = 2,
+           show.data = TRUE,
+           line.size = 2,
+           show.p = TRUE,       
+           legend.title = "Sex") 
+
+str(lrs_CN_data)
+
+# plots from raw data 
+
+CN_plot_4 <- ggplot(lrs_CN_data, aes(x=Days_to_Pupation, y=CN_Concentration_ug_mg, fill=Population)) +
+    geom_point(pch = 21, size = 3, aes(fill = Population)) +
+    geom_smooth(method=lm, linewidth = 4, aes(color = Population, fill = Population)) +
+    scale_color_manual(values=c("darkorchid4", "darkolivegreen"),
+                       labels = c("South", "North")) + 
+    scale_fill_manual(values=c("darkorchid4", "darkolivegreen"),
+                      labels = c("South", "North")) + 
+    labs(x = "Pupation Time (Days)", y = "CN (ug/mg)") + 
+    theme_classic(base_size = 20) + 
+    theme(legend.position = "none")
+
+CN_plot_5 <- ggplot(lrs_CN_data, aes(x=Population, y=CN_Concentration_ug_mg, fill=Sex)) +
+    geom_boxplot(position = position_dodge(width = 1)) +
+    geom_point(position = position_jitterdodge(jitter.width = 0.4, dodge.width = 1), aes(fill = Sex),
+             pch = 21, 
+             size = 3) +
+  scale_fill_manual(values=c("grey30", "grey80"),
+                    labels = c("Female", "Male")) + 
+    labs(x = "Sex", y = "CN (ug/mg)") + 
+    theme_classic(base_size = 20) + 
+    theme(legend.position = "none")
+
+CN_plot_6 <- ggplot(lrs_CN_data, aes(x=Adult_Size, y=CN_Concentration_ug_mg, fill=Sex)) +
+    geom_point(pch = 21, size = 3, aes(fill = Sex)) +
+    geom_smooth(method=lm, linewidth = 4, aes(color = Sex, fill = Sex)) +
+    scale_color_manual(values=c("grey30", "grey80"),
+                       labels = c("Female", "Male")) + 
+    scale_fill_manual(values=c("grey30", "grey80"),
+                      labels = c("Female", "Male")) + 
+    labs(x = "Adult Body Size", y = "CN (ug/mg)") + 
+    theme_classic(base_size = 20) + 
+    theme(legend.position = "none")
+
+```
+
+# phenolics analysis
+
+```{r subset phenolic data}
+str(lrs_chem_data)
+lrs_PHEN_data <- subset(lrs_chem_data, select = c(Caterpillar_ID, Maternal_ID, Population, Host_Plant, Sex, Adult_Size, Days_to_Pupation, Phenol_Calibration_Curve_ID, Phenol_Concentration_ug_mg, Phenol_Sample_Amount_Microplate_Reader_ul))
+
+str(lrs_PHEN_data)
+lrs_PHEN_data <- na.omit(lrs_PHEN_data)
+
+```
+
+```{r phenol summary stats}
+# pull out only samples with Phenol conc. greater than zero 
+lrs_PHEN_data1 <- subset(lrs_PHEN_data, Phenol_Concentration_ug_mg > 0)
+
+min(lrs_PHEN_data1$Phenol_Concentration_ug_mg)
+max(lrs_PHEN_data1$Phenol_Concentration_ug_mg)
+mean(lrs_PHEN_data1$Phenol_Concentration_ug_mg) 
+
+print(sd(lrs_PHEN_data1$Phenol_Concentration_ug_mg)/sqrt(length((lrs_PHEN_data1$Phenol_Concentration_ug_mg)))) 
+
+# summarize by group
+aggregate(lrs_PHEN_data1$Phenol_Concentration_ug_mg, by= list(lrs_PHEN_data1$Population, lrs_PHEN_data1$Host_Plant), FUN=mean)
+
+# check distribution 
+hist(lrs_PHEN_data$Phenol_Concentration_ug_mg) # not normally distributed - use gamma distribution 
+```
+
+```{r phenol model selection}
+
+# models fit with gamma distrbution 
+str(lrs_PHEN_data)
+mod_1 <- glmmTMB(Phenol_Concentration_ug_mg ~ Host_Plant*Population*Days_to_Pupation*Sex*Adult_Size + 
+                   Host_Plant*Maternal_ID + 
+                     (1 | Phenol_Calibration_Curve_ID),
+                  family = Gamma(link = "log"),
+                  data = lrs_PHEN_data)
+summary(mod_1)
+Anova(mod_1)
+
+mod_2 <- glmmTMB(Phenol_Concentration_ug_mg ~ Host_Plant*Population*Adult_Size*Sex +
+                       Host_Plant*Population*Sex*Days_to_Pupation + 
+                       Maternal_ID + 
+                     (1 | Phenol_Calibration_Curve_ID),
+                  family = Gamma(link = "log"),
+                  data = lrs_PHEN_data)
+summary(mod_2)
+Anova(mod_2)
+
+mod_3 <- glmmTMB(Phenol_Concentration_ug_mg ~ Host_Plant*Population*Adult_Size*Sex +
+                       Host_Plant*Sex*Days_to_Pupation + 
+                       Maternal_ID + 
+                     (1 | Phenol_Calibration_Curve_ID),
+                  family = Gamma(link = "log"),
+                  data = lrs_PHEN_data)
+summary(mod_3)
+Anova(mod_3)
+
+mod_4 <- glmmTMB(Phenol_Concentration_ug_mg ~ Host_Plant*Adult_Size*Sex +
+                       Host_Plant*Sex*Days_to_Pupation + 
+                       Population*Sex + 
+                       Maternal_ID + 
+                     (1 | Phenol_Calibration_Curve_ID),
+                  family = Gamma(link = "log"),
+                  data = lrs_PHEN_data)
+summary(mod_4)
+Anova(mod_4)
+
+
+mod_5 <- glmmTMB(Phenol_Concentration_ug_mg ~ Host_Plant*Adult_Size*Sex +
+                       Host_Plant*Sex*Days_to_Pupation + 
+                       Population*Sex + 
+                     (1 | Phenol_Calibration_Curve_ID),
+                  family = Gamma(link = "log"),
+                  data = lrs_PHEN_data)
+summary(mod_5)
+Anova(mod_5)
+
+mod_6 <- glmmTMB(Phenol_Concentration_ug_mg ~ Host_Plant*Adult_Size*Sex +
+                       Host_Plant*Sex*Days_to_Pupation + 
+                       Population + 
+                     (1 | Phenol_Calibration_Curve_ID),
+                  family = Gamma(link = "log"),
+                  data = lrs_PHEN_data)
+summary(mod_6)
+Anova(mod_6)
+
+mod_7 <- glmmTMB(Phenol_Concentration_ug_mg ~ Host_Plant*Adult_Size*Sex +
+                       Host_Plant*Sex*Days_to_Pupation + 
+                     (1 | Phenol_Calibration_Curve_ID),
+                  family = Gamma(link = "log"),
+                  data = lrs_PHEN_data)
+summary(mod_7)
+Anova(mod_7)
+
+mod_8 <- glmmTMB(Phenol_Concentration_ug_mg ~ Adult_Size +
+                       Host_Plant*Sex*Days_to_Pupation + 
+                     (1 | Phenol_Calibration_Curve_ID),
+                  family = Gamma(link = "log"),
+                  data = lrs_PHEN_data)
+summary(mod_8)
+Anova(mod_8)
+
+mod_9 <- glmmTMB(Phenol_Concentration_ug_mg ~ Population*Adult_Size +
+                     (1 | Phenol_Calibration_Curve_ID),
+                  family = Gamma(link = "log"),
+                  data = lrs_PHEN_data)
+summary(mod_9)
+Anova(mod_9)
+
+mod_10 <- glmmTMB(Phenol_Concentration_ug_mg ~ Adult_Size +
+                       Host_Plant*Sex + Days_to_Pupation + 
+                     (1 | Phenol_Calibration_Curve_ID),
+                  family = Gamma(link = "log"),
+                  data = lrs_PHEN_data)
+summary(mod_10)
+Anova(mod_10)
+
+phenol_anova <- anova(mod_1, mod_2, mod_3, mod_4, mod_5, mod_6, mod_7, mod_8, mod_9, mod_10)
+
+# save model output externally
+write.csv(phenol_anova,file='/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/phenol_anova.csv', row.names=FALSE)
+
+gamma_mod_8_output <- as.data.frame(Anova(mod_8))
+
+write.csv(gamma_mod_8_output,file='/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/phenol_gamma_mod_8_output.csv', row.names=FALSE)
+
+
+
+# # normal distribution models 
+# str(lrs_PHEN_data)
+# mod_1 <- glmmTMB(Phenol_Concentration_ug_mg ~ Host_Plant*Population*Days_to_Pupation*Sex*Adult_Size + 
+#                    (1 | Phenol_Calibration_Curve_ID) + 
+#                    (1 | Phenol_Sample_Amount_Microplate_Reader_ul),
+#                   family = gaussian(link = "identity"),
+#                   data = lrs_PHEN_data)
+# summary(mod_1)
+# Anova(mod_1)
+# 
+# mod_2 <- glmmTMB(Phenol_Concentration_ug_mg ~ Host_Plant*Population*Adult_Size*Sex + 
+#                    Host_Plant*Population*Days_to_Pupation*Sex + 
+#                    (1 | Phenol_Calibration_Curve_ID) + 
+#                    (1 | Phenol_Sample_Amount_Microplate_Reader_ul),
+#                   family = gaussian(link = "identity"),
+#                   data = lrs_PHEN_data)
+# summary(mod_2)
+# Anova(mod_2)
+# 
+# mod_3 <- glmmTMB(Phenol_Concentration_ug_mg ~ Host_Plant*Population*Adult_Size*Sex + 
+#                    Host_Plant*Days_to_Pupation*Sex + 
+#                    (1 | Phenol_Calibration_Curve_ID) + 
+#                    (1 | Phenol_Sample_Amount_Microplate_Reader_ul),
+#                   family = gaussian(link = "identity"),
+#                   data = lrs_PHEN_data)
+# summary(mod_3)
+# Anova(mod_3)
+# 
+# mod_4 <- glmmTMB(Phenol_Concentration_ug_mg ~ Host_Plant*Adult_Size*Sex + 
+#                    Host_Plant*Days_to_Pupation*Sex + 
+#                    Host_Plant*Population*Adult_Size +
+#                    Population*Sex + 
+#                    (1 | Phenol_Calibration_Curve_ID) + 
+#                    (1 | Phenol_Sample_Amount_Microplate_Reader_ul),
+#                   family = gaussian(link = "identity"),
+#                   data = lrs_PHEN_data)
+# summary(mod_4)
+# Anova(mod_4)
+# 
+# mod_5 <- glmmTMB(Phenol_Concentration_ug_mg ~ Host_Plant*Adult_Size*Sex + 
+#                    Host_Plant*Days_to_Pupation*Sex + 
+#                    Population*Sex + 
+#                    (1 | Phenol_Calibration_Curve_ID) + 
+#                    (1 | Phenol_Sample_Amount_Microplate_Reader_ul),
+#                   family = gaussian(link = "identity"),
+#                   data = lrs_PHEN_data)
+# summary(mod_5)
+# Anova(mod_5)
+# 
+# mod_6 <- glmmTMB(Phenol_Concentration_ug_mg ~ Host_Plant*Adult_Size*Sex + 
+#                    Host_Plant*Days_to_Pupation*Sex + 
+#                    (1 | Phenol_Calibration_Curve_ID) + 
+#                    (1 | Phenol_Sample_Amount_Microplate_Reader_ul),
+#                   family = gaussian(link = "identity"),
+#                   data = lrs_PHEN_data)
+# summary(mod_6)
+# Anova(mod_6)
+# 
+# mod_7 <- glmmTMB(Phenol_Concentration_ug_mg ~ Adult_Size + 
+#                    Host_Plant*Days_to_Pupation*Sex + 
+#                    (1 | Phenol_Calibration_Curve_ID) + 
+#                    (1 | Phenol_Sample_Amount_Microplate_Reader_ul),
+#                   family = gaussian(link = "identity"),
+#                   data = lrs_PHEN_data)
+# summary(mod_7)
+# Anova(mod_7)
+# 
+# anova(mod_1, mod_2, mod_3, mod_4, mod_5, mod_6, mod_7)
+```
+
+```{r phenol residuals check}
+mod_8_sim <- simulateResiduals(fittedModel = mod_8, plot = T)
+
+testUniformity(mod_8_sim) 
+testOutliers(mod_8_sim) 
+testDispersion(mod_8_sim) 
+testZeroInflation(mod_8_sim) 
+```
+
+```{r phenol figures }
+str(lrs_PHEN_data)
+
+phen_plot_1 <- ggplot(lrs_PHEN_data, aes(x=Days_to_Pupation, y=Phenol_Concentration_ug_mg, fill=Host_Plant)) +
+    geom_point(pch = 21, size = 3, aes(fill = Host_Plant)) +
+    geom_smooth(method=lm, linewidth = 4, aes(color = Host_Plant, fill = Host_Plant)) +
+    scale_color_manual(values=c("#154360", "#FF5733"),
+                       labels = c("Quaking Aspen", "Black Cherry")) + 
+    scale_fill_manual(values=c("#154360", "#FF5733"),
+                      labels = c("Quaking Aspen", "Black Cherry")) + 
+    facet_grid(. ~ Sex) +
+    labs(x = "Pupation Time (Days)", y = "Total Phenolics (ug/mg)") + 
+    theme_classic(base_size = 20) + 
+    theme(legend.position = "none")
+
+phen_plot_2 <- ggplot(lrs_PHEN_data, aes(x=Population, y=Phenol_Concentration_ug_mg, fill=Sex)) +
+    geom_boxplot(position = position_dodge(width = 1)) +
+    geom_point(position = position_jitterdodge(jitter.width = 0.4, dodge.width = 1), aes(fill = Sex),
+             pch = 21, 
+             size = 3) +
+  scale_fill_manual(values=c("grey30", "grey80"),
+                    labels = c("Female", "Male")) + 
+    labs(x = "Sex", y = "Total Phenolics (ug/mg)") + 
+    theme_classic(base_size = 20) + 
+    theme(legend.position = "none")
+
+phen_plot_3 <- ggplot(lrs_PHEN_data, aes(x=Adult_Size, y=Phenol_Concentration_ug_mg, fill=Sex)) +
+    geom_point(pch = 21, size = 3, aes(fill = Sex)) +
+    geom_smooth(method=lm, linewidth = 4, aes(color = Sex, fill = Sex)) +
+    scale_color_manual(values=c("grey30", "grey80"),
+                       labels = c("Female", "Male")) + 
+    scale_fill_manual(values=c("grey30", "grey80"),
+                      labels = c("Female", "Male")) + 
+    labs(x = "Adult Body Size", y = "Total Phenolics (ug/mg)") + 
+    theme_classic(base_size = 20) + 
+    theme(legend.position = "none")
+```
+
+# combined CN and Phenol figure
+
+```{r combined figure}
+
+# Match plots to areas by name
+design_chem <- 
+"AB
+CD
+EF"
+
+lrs_chem_fig <- wrap_plots(
+  A = CN_plot_4, 
+  B = phen_plot_1, 
+  C = CN_plot_5, 
+  D = phen_plot_2,
+  E = CN_plot_6,
+  F = phen_plot_3,
+  design = design_chem
+  )
+
+ggsave(lrs_chem_fig, file = "/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/figures/R_output/lrs_chem_fig.pdf", width=8, height=15, units=c("in"), useDingbats=FALSE)
+
+```
+
+# summary of developmental and chemical results by maternal ID
+
+```{r supplemental figure S4}
+
+# pull CN and phenol concentrations from wild caught females and merge lrs_chem_data
+
+master_chem_data <- curl("https://raw.githubusercontent.com/butterfliesrcool/limenitis_host_plant_dynamics/refs/heads/main/cleaned_data_files/master_chemistry_data_clean.csv")
+master_chem_data <- read.csv(master_chem_data, header = TRUE, sep = ",")
+
+str(master_chem_data)
+maternal_data <- subset(master_chem_data, select = c(Sample_ID, CN_Concentration_ug_mg, Phenol_Concentration_ug_mg))
+maternal_data$Sample_ID <- as.factor(maternal_data$Sample_ID)
+str(maternal_data)
+
+maternal_data <- subset(maternal_data, Sample_ID %in% c("HQ-1", "HQ-2", "VB-1", "VB-3", "BL-1", "BL-2", "BL-3"))
+colnames(maternal_data) <- c("Maternal_ID", "Maternal_CN_Concentration", "Maternal_Phenol_Concentration")
+maternal_data$Maternal_ID <- droplevels(maternal_data$Maternal_ID)
+str(maternal_data)
+
+maternal_data$Maternal_ID<- factor(maternal_data$Maternal_ID, 
+                              levels = c("HQ-1", "HQ-2", "VB-1", "VB-3", "BL-1", "BL-2", "BL-3"),
+                              labels = c("S-1", "S-2", "S-3", "S-4", "N-1", "N-2", "N-3"))
+
+
+str(maternal_data)
+str(lrs_chem_data)
+
+lrs_chem_data2 <- merge(lrs_chem_data, maternal_data, by = "Maternal_ID", all.x = TRUE)
+str(lrs_chem_data2)
+
+fem_fig_1 <- ggplot(data = lrs_chem_data2, aes(x = Maternal_ID, y = Maternal_Oviposition_Preference_Cherry)) + 
+  geom_point(color='black', size = 4) +
+  xlab("Maternal ID") + ylab("Proprotion of eggs laid on black cherry") + 
+  theme_classic()
+
+fem_fig_2 <- ggplot(data = lrs_chem_data2, aes(x = Maternal_ID, y = Maternal_CN_Concentration)) + 
+  geom_point(color='black', size = 4) +
+  xlab("Maternal ID") + ylab("Maternal CN Conc.") + 
+  theme_classic()
+
+fem_fig_3 <- ggplot(data = lrs_chem_data2, aes(x = Maternal_ID, y = Maternal_Phenol_Concentration)) + 
+  geom_point(color='black', size = 4) +
+  xlab("Maternal ID") + ylab("Maternal Phenol Conc.") + 
+  theme_classic()
+
+fem_fig_4 <- ggplot(data = lrs_chem_data2, aes(x = Maternal_ID, y = Days_to_Pupation, fill= Host_Plant)) + 
+  geom_boxplot() +
+  scale_fill_manual(values=c("#154360", "#FF5733"),
+                    labels = c("Aspen" = "Quaking Aspen", "Cherry" = "Black Cherry")) +
+  geom_point(color='black', shape = 1, size = 3, position=position_jitterdodge()) +
+  xlab("Maternal ID") + ylab("Pupation Time (Days)") + 
+  theme_classic()
+
+fem_fig_5 <- ggplot(data = lrs_chem_data2, aes(x = Maternal_ID, y = Adult_Size, fill= Host_Plant)) + 
+  geom_boxplot() +
+  scale_fill_manual(values=c("#154360", "#FF5733"),
+                    labels = c("Aspen" = "Quaking Aspen", "Cherry" = "Black Cherry")) +
+  geom_point(color='black', shape = 1, size = 3, position=position_jitterdodge()) +
+  xlab("Maternal ID") + ylab("Offspring Size") + 
+  theme_classic()
+
+fem_fig_6 <- ggplot(data = lrs_chem_data2, aes(x = Maternal_ID, y = CN_Concentration_ug_mg, fill= Host_Plant)) + 
+  geom_boxplot() +
+  scale_fill_manual(values=c("#154360", "#FF5733"),
+                    labels = c("Aspen" = "Quaking Aspen", "Cherry" = "Black Cherry")) +
+  geom_point(color='black', shape = 1, size = 3, position=position_jitterdodge()) +
+  xlab("Maternal ID") + ylab("Offspring CN Conc.") + 
+  theme_classic()
+
+fem_fig_7 <- ggplot(data = lrs_chem_data2, aes(x = Maternal_ID, y = Phenol_Concentration_ug_mg, fill= Host_Plant)) + 
+  geom_boxplot() +
+  scale_fill_manual(values=c("#154360", "#FF5733"),
+                    labels = c("Aspen" = "Quaking Aspen", "Cherry" = "Black Cherry")) +
+  geom_point(color='black', shape = 1, size = 3, position=position_jitterdodge()) +
+  xlab("Maternal ID") + ylab("Offspring Phenol Conc.") + 
+  theme_classic()
+
+fem_fig_8 <- ggplot(data = lrs_chem_data2, aes(x = Maternal_CN_Concentration, y = CN_Concentration_ug_mg)) + 
+  geom_point(color='black', size = 3) +
+  xlab("Female CN Conc.") + ylab("Offspring CN Conc.") + 
+  theme_classic()
+
+fem_fig_9 <- ggplot(data = lrs_chem_data2, aes(x = Maternal_Phenol_Concentration, y = Phenol_Concentration_ug_mg)) + 
+  geom_point(color='black', size = 3) +
+  xlab("Female Phenol Conc.") + ylab("Offspring Phenol Conc.") + 
+  theme_classic()
+
+
+# Match plots to areas by name
+design <- "ABC
+           DEF
+           GHI"
+fig_S4 <- wrap_plots(
+  A = fem_fig_1, 
+  B = fem_fig_2, 
+  C = fem_fig_3, 
+  D = fem_fig_4, 
+  E = fem_fig_5, 
+  F = fem_fig_6, 
+  G = fem_fig_7, 
+  H = fem_fig_8, 
+  I = fem_fig_9,
+  design = design)
+
+#save figure as PDF 
+ggsave(fig_S4, file = "/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/figures/R_output/fig_S4.pdf", width=15, height=10, units=c("in"), useDingbats=FALSE)
+```
+
+
