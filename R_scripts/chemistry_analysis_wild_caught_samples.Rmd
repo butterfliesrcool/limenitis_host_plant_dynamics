@@ -5,26 +5,346 @@ date: "2026-12-04"
 output: html_document
 ---
 
-```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE)
+# data cleaning
+
+```{r load packages}
+library(curl)
+library(ggplot2)
+library(stringr)
+library(lme4)
+library(DHARMa)
+library(emmeans)
+library(patchwork)
+library(performance)
+library(car)
+library(ggpubr)
+library(egg)
+library(glmmTMB)
+library(sjPlot)
+library(sjmisc)
 ```
 
-## R Markdown
+```{r load data files}
 
-This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+# load chemistry data for wild caught samples from github
+wcs_chem_data <- curl("https://raw.githubusercontent.com/butterfliesrcool/limenitis_host_plant_dynamics/refs/heads/main/cleaned_data_files/WCS_chemistry_data_clean.csv")
+wcs_chem_data <- read.csv(wcs_chem_data, header = TRUE, sep = ",")
 
-When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+str(wcs_chem_data)
+wcs_chem_data$Sample_ID <- as.factor(wcs_chem_data$Sample_ID)
+wcs_chem_data$Sex <- as.factor(wcs_chem_data$Sex)
+wcs_chem_data$Population <- as.factor(wcs_chem_data$Population)
+wcs_chem_data$Morph <- as.factor(wcs_chem_data$Morph)
+wcs_chem_data$Collecting_Location <- as.factor(wcs_chem_data$Collecting_Location)
+wcs_chem_data$Wild_Caught <- as.factor(wcs_chem_data$Wild_Caught)
+wcs_chem_data$Date_Collected <- as.Date(wcs_chem_data$Date_Collected)
+wcs_chem_data$Date_Frozen <- as.Date(wcs_chem_data$Date_Frozen)
+wcs_chem_data$Frozen_Alive <- as.factor(wcs_chem_data$Frozen_Alive)
+wcs_chem_data$Cyanide_Assay_Complete <- as.factor(wcs_chem_data$Cyanide_Assay_Complete)
+wcs_chem_data$Phenol_Assay_Complete <- as.factor(wcs_chem_data$Phenol_Assay_Complete)
+wcs_chem_data$Cyanide_Extraction_Date <- as.Date(wcs_chem_data$Cyanide_Extraction_Date)
+wcs_chem_data$CN_Researcher <- as.factor(wcs_chem_data$CN_Researcher)
+wcs_chem_data$Phenol_Extraction_Date <- as.Date(wcs_chem_data$Phenol_Extraction_Date)
+wcs_chem_data$Phenol_Researcher <- as.factor(wcs_chem_data$Phenol_Researcher)
 
-```{r cars}
-summary(cars)
+str(wcs_chem_data)
+
+wcs_chem_data$Sex <- factor(wcs_chem_data$Sex, 
+                              levels = c("female", "male"),
+                              labels = c("Female", "Male"))
+
+unique(wcs_chem_data$Population)
+wcs_chem_data$Population <- factor(wcs_chem_data$Population, 
+                              levels = c("wild_caught_south", "wild_caught_hybrid", "wild_caught_north"),
+                              labels = c("South", "Hybrid", "North"))
+
+str(wcs_chem_data)
+
 ```
 
-## Including Plots
+# cyanide analysis
 
-You can also embed plots, for example:
+```{r subset cyanide data for CN analysis}
+str(wcs_chem_data)
 
-```{r pressure, echo=FALSE}
-plot(pressure)
+wcs_CN_data <- subset(wcs_chem_data, select = c(Sample_ID, Sex, Population, Full_Sample_Mass_g,  Cyanide_Calibration_Curve_ID, CN_Concentration_ug_mg))
+
+str(wcs_CN_data)
+wcs_CN_data <- na.omit(wcs_CN_data)
 ```
 
-Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
+```{r CN summary statistics}
+
+# pull out only samples with CN conc. greater than zero 
+wcs_CN_data1 <- subset(wcs_CN_data, CN_Concentration_ug_mg > 0)
+
+min(wcs_CN_data1$CN_Concentration_ug_mg)
+max(wcs_CN_data1$CN_Concentration_ug_mg)
+mean(wcs_CN_data1$CN_Concentration_ug_mg) 
+
+print(sd(wcs_CN_data1$CN_Concentration_ug_mg)/sqrt(length((wcs_CN_data1$CN_Concentration_ug_mg)))) 
+
+# summarize by group
+aggregate(wcs_CN_data1$CN_Concentration_ug_mg, by= list(wcs_CN_data1$Population, wcs_CN_data1$Sex), FUN=mean)
+
+# check distribution 
+hist(wcs_CN_data$CN_Concentration_ug_mg)
+
+# sample sizes 
+aggregate(x= wcs_CN_data$Sample_ID, by= list(wcs_CN_data$Population), FUN= length) 
+aggregate(x= wcs_CN_data$Sample_ID, by= list(wcs_CN_data$Sex), FUN= length) 
+```
+
+```{r CN model selection}
+
+str(wcs_CN_data)
+# fit models with zero inflated gamma distribution 
+
+mod_1 <- glmmTMB(CN_Concentration_ug_mg ~ Full_Sample_Mass_g*Population*Sex, 
+                       ziformula = ~ 1,
+                       family = ziGamma(link = "log"),             
+                       data = wcs_CN_data)
+# mod_1 did not converge 
+
+mod_2 <- glmmTMB(CN_Concentration_ug_mg ~ Full_Sample_Mass_g*Population + Sex, 
+                       ziformula = ~ 1,
+                       family = ziGamma(link = "log"),             
+                       data = wcs_CN_data)
+
+check_singularity(mod_2)
+Anova(mod_2)
+
+mod_3 <- glmmTMB(CN_Concentration_ug_mg ~ Full_Sample_Mass_g + Population + Sex, 
+                       ziformula = ~ 1,
+                       family = ziGamma(link = "log"),             
+                       data = wcs_CN_data)
+
+check_singularity(mod_3)
+Anova(mod_3)
+
+mod_4 <- glmmTMB(CN_Concentration_ug_mg ~ Population + Sex, 
+                       ziformula = ~ 1,
+                       family = ziGamma(link = "log"),             
+                       data = wcs_CN_data)
+
+check_singularity(mod_4)
+Anova(mod_4)
+
+# compare model fit 
+anova(mod_3, mod_2, mod_4)
+
+wcs_CN_mod_2 <- as.data.frame(Anova(mod_2))
+wcs_CN_anvoa <- as.data.frame(anova(mod_3, mod_2, mod_4))
+
+write.csv(wcs_CN_mod_2,file='/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/model_outputs/wcs_CN_mod_2_output.csv', row.names=FALSE)
+
+write.csv(wcs_CN_anvoa,file='/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/model_outputs/wcs_CN_anvoa.csv', row.names=FALSE)
+```
+
+```{r CN residuals check}
+
+# check residuals 
+mod_2_sim <- simulateResiduals(fittedModel = mod_2, plot = T)
+
+testUniformity(mod_2_sim) 
+testOutliers(mod_2_sim) 
+testDispersion(mod_2_sim) 
+testZeroInflation(mod_2_sim) 
+```
+
+```{r CN figures}
+# blank theme
+sjPlot::set_theme(
+  base = theme_classic(),
+  axis.title.size = 1.5,
+  axis.textsize = 1,
+  legend.size = 1.5,
+  legend.title.size = 1.5,
+  geom.label.size = 1, 
+)
+
+str(wcs_CN_data)
+
+CN_plot_1 <- ggplot(wcs_CN_data, aes(x=Full_Sample_Mass_g, y=CN_Concentration_ug_mg, fill=Population)) +
+    geom_point(pch = 21, size = 3, aes(fill = Population)) +
+    geom_smooth(method=lm, linewidth = 4, aes(color = Population, fill = Population)) +
+    scale_color_manual(values=c("darkorchid4", "darkorange3", "darkolivegreen"),
+                       labels = c("South", "Hybrid", "North")) + 
+    scale_fill_manual(values=c("darkorchid4", "darkorange3", "darkolivegreen"),
+                       labels = c("South", "Hybrid", "North")) + 
+    facet_grid(. ~ Population) +
+    labs(x = "Adult Mass (g)", y = "CN (ug/mg)") + 
+    xlim(0, 0.5) + 
+    ylim(0, 0.8) + 
+    theme_classic(base_size = 20) + 
+    theme(legend.position = "none")
+
+CN_plot_2 <- plot_model(mod_2, title = "", type = "pred", terms = c("Population"),
+           axis.title = c("Population", "CN (ug/mg)"), 
+           colors = c("black"),
+           ci.lvl=0.95, 
+           dot.size = 8,
+           line.size = 3) + ylim(0, 0.4) 
+
+CN_plot_3 <- plot_model(mod_2, title = "", type = "pred", terms = c("Sex"),
+           axis.title = c("Sex", "CN (ug/mg)"), 
+           colors = c("black"),
+           dodge=0.2,
+           ci.lvl=0.95, 
+           dot.size = 8,
+           line.size = 3) + ylim(0, 0.4) 
+```
+
+# phenolics analysis
+
+```{r subset phenol data}
+str(wcs_chem_data)
+
+wcs_PHEN_data <- subset(wcs_chem_data, select = c(Sample_ID, Sex, Population, Full_Sample_Mass_g,  Phenol_Calibration_Curve_ID, Phenol_Concentration_ug_mg))
+
+str(wcs_PHEN_data)
+wcs_PHEN_data <- na.omit(wcs_PHEN_data)
+```
+
+```{r Phenol summary statistics}
+
+# pull out only samples with phenol conc. greater than zero 
+wcs_PHEN_data1 <- subset(wcs_PHEN_data, Phenol_Concentration_ug_mg > 0)
+
+min(wcs_PHEN_data1$Phenol_Concentration_ug_mg)
+max(wcs_PHEN_data1$Phenol_Concentration_ug_mg)
+mean(wcs_PHEN_data1$Phenol_Concentration_ug_mg) 
+
+print(sd(wcs_PHEN_data1$Phenol_Concentration_ug_mg)/sqrt(length((wcs_PHEN_data1$Phenol_Concentration_ug_mg)))) 
+
+# summarize by group
+aggregate(wcs_PHEN_data1$Phenol_Concentration_ug_mg, by= list(wcs_PHEN_data1$Population, wcs_PHEN_data1$Sex), FUN=mean)
+
+# check distribution 
+hist(wcs_PHEN_data1$Phenol_Concentration_ug_mg)
+
+# sample sizes 
+aggregate(x= wcs_PHEN_data1$Sample_ID, by= list(wcs_PHEN_data1$Population), FUN= length) 
+aggregate(x= wcs_PHEN_data1$Sample_ID, by= list(wcs_PHEN_data1$Sex), FUN= length) 
+```
+
+```{r Phenol model selection}
+
+str(wcs_PHEN_data)
+phen_mod1 <- glmmTMB(Phenol_Concentration_ug_mg ~ Full_Sample_Mass_g*Population*Sex, 
+                       family = Gamma(link = "log"),             
+                       data = wcs_PHEN_data)
+check_singularity(phen_mod1)
+Anova(phen_mod1)
+
+phen_mod2 <- glmmTMB(Phenol_Concentration_ug_mg ~ Full_Sample_Mass_g + Population + Sex, 
+                       family = Gamma(link = "log"),             
+                       data = wcs_PHEN_data)
+check_singularity(phen_mod2)
+Anova(phen_mod2)
+
+phen_mod3 <- glmmTMB(Phenol_Concentration_ug_mg ~ Full_Sample_Mass_g*Population + Population*Sex, 
+                       family = Gamma(link = "log"),             
+                       data = wcs_PHEN_data)
+check_singularity(phen_mod3)
+Anova(phen_mod3)
+
+phen_mod4 <- glmmTMB(Phenol_Concentration_ug_mg ~ Full_Sample_Mass_g*Population + Sex, 
+                       family = Gamma(link = "log"),             
+                       data = wcs_PHEN_data)
+check_singularity(phen_mod4)
+Anova(phen_mod4)
+
+# compare model fit 
+anova(phen_mod1, phen_mod2, phen_mod3, phen_mod4)
+```
+
+```{r phenol residuals}
+# check residuals 
+phen_mod3_sim <- simulateResiduals(fittedModel = phen_mod3, plot = T)
+
+testUniformity(phen_mod3_sim) 
+testOutliers(phen_mod3_sim) 
+testDispersion(phen_mod3_sim) 
+testZeroInflation(phen_mod3_sim) 
+```
+```{r phenol post hoc tests}
+
+phen_mod3_ph1 <- emmeans(phen_mod3,  pairwise ~ Population*Sex, adjust = "bonferroni")
+
+```
+
+```{r phenol figures}
+# blank theme
+sjPlot::set_theme(
+  base = theme_classic(),
+  axis.title.size = 1.5,
+  axis.textsize = 1,
+  legend.size = 1.5,
+  legend.title.size = 1.5,
+  geom.label.size = 1, 
+)
+
+str(wcs_PHEN_data)
+PHEN_plot_1 <- ggplot(wcs_PHEN_data, aes(x=Full_Sample_Mass_g, y=Phenol_Concentration_ug_mg, fill=Population)) +
+    geom_point(pch = 21, size = 3, aes(fill = Population)) +
+    geom_smooth(method=lm, linewidth = 4, aes(color = Population, fill = Population)) +
+    scale_color_manual(values=c("darkorchid4", "darkorange3", "darkolivegreen"),
+                       labels = c("South", "Hybrid", "North")) + 
+    scale_fill_manual(values=c("darkorchid4", "darkorange3", "darkolivegreen"),
+                       labels = c("South", "Hybrid", "North")) + 
+    facet_grid(. ~ Population) +
+    labs(x = "Adult Mass (g)", y = "Total Phenolics (ug/mg)") + 
+    xlim(0, 0.5) + 
+    ylim(0, 40) +
+    theme_classic(base_size = 20) + 
+    theme(legend.position = "none")
+
+PHEN_plot_2 <- plot_model(phen_mod3, title = "", type = "pred", terms = c("Population"),
+           axis.title = c("Population", "Phenol (ug/mg)"), 
+           dodge=0.2,
+           ci.lvl=0.95,
+           dot.size = 8,
+           line.size = 3) + ylim(0, 22) 
+
+
+PHEN_plot_3 <- plot_model(phen_mod3, title = "", type = "pred", terms = c("Sex"),
+           axis.title = c("Sex", "Phenol (ug/mg)"), 
+           colors = c("black"),
+           dodge=0.2,
+           ci.lvl=0.95,
+           dot.size = 8,
+           line.size = 3) + ylim(0, 22)
+
+PHEN_plot_4 <- plot_model(phen_mod3, title = "", type = "pred", terms = c("Sex", "Population"),
+           axis.title = c("Sex", "Phenol (ug/mg)"), 
+           colors = c("darkorchid4","darkorange3", "darkolivegreen"),
+           dodge=0.2,
+           ci.lvl=0.95,
+           dot.size = 8,
+           line.size = 3) + ylim(0, 22)
+```
+
+# combined figure 
+
+```{r combined figure}
+
+wcs_design <- 
+"AABB
+CDEF"
+
+wcs_chem_figure <- wrap_plots(
+  A = CN_plot_1, 
+  B = PHEN_plot_1, 
+  C = CN_plot_2, 
+  D = CN_plot_3,
+  E = PHEN_plot_2,
+  F = PHEN_plot_3,
+  
+  design = wcs_design
+  )
+
+ggsave(wcs_chem_figure, file = "/Users/abbyrobinson/Desktop/Host Plant Project/host_plant_submission_documents/limenitis_host_plant_dynamics/figures/R_output/wcs_chem_figure.pdf", width=15, height=15, units=c("in"), useDingbats=FALSE)
+
+```
+
